@@ -1,3 +1,5 @@
+import re
+
 from django.utils.translation import gettext as _
 
 from apps.imports.services.categorization import AUTO_CATEGORY_RULES
@@ -15,9 +17,23 @@ def normalize_category_name(name):
     return cleaned
 
 
+def extract_rule_keyword(raw_name):
+    """Strip branch numbers, card refs, and corporate suffixes to get a reusable merchant keyword."""
+    text = ' '.join((raw_name or '').split())
+    if not text:
+        return ''
+    text = re.sub(r'\([^)]*\)', '', text)
+    text = re.sub(r'\b(sp\.?\s*z\.?\s*o\.?\s*o\.?|s\.?\s*a\.?)\b', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'\b[a-zA-Z]{0,3}\d{2,}\b', '', text)
+    text = re.sub(r'\b[kK]\.\d+\b', '', text)
+    text = re.sub(r'\b\d+\b', '', text)
+    text = re.sub(r'\s+', ' ', text).strip(' -.,/')
+    return (text or ' '.join((raw_name or '').split()))[:100]
+
+
 def save_category_rule(keyword, category_name):
-    """Create category if missing and save/update a CategoryRule for keyword."""
-    clean_kw = ' '.join((keyword or '').split())[:100]
+    """Create category if missing and save/update a normalized CategoryRule for keyword."""
+    clean_kw = extract_rule_keyword(keyword)
     clean_cat = ' '.join((category_name or '').split())[:50]
     if not clean_kw or not clean_cat:
         return None

@@ -507,3 +507,162 @@ msgstr "Wydatki tygodniowe i linia trendu"
 
 msgid "Weekly Spend"
 msgstr "Wydatki tygodniowe"
+
+msgid "Total"
+msgstr "Łącznie"
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "Admin & Settings"
+msgstr "Panel i ustawienia"
+
+msgid "Customize application theme, manage data, and access administration tools"
+msgstr "Dostosuj motyw aplikacji, zarządzaj danymi i przejdź do narzędzi administratora"
+
+msgid "Application Theme"
+msgstr "Motyw aplikacji"
+
+msgid "Choose your preferred color palette. Saved automatically in your browser."
+msgstr "Wybierz preferowaną paletę kolorów. Zapisuje się automatycznie w przeglądarce."
+
+msgid "Active"
+msgstr "Aktywny"
+
+msgid "Database Overview"
+msgstr "Stan bazy danych"
+
+msgid "Saved Rules"
+msgstr "Zapisane reguły"
+
+msgid "Administration & Data Tools"
+msgstr "Administracja i narzędzia danych"
+
+msgid "Quick access to Django admin, CSV backup export, and category management."
+msgstr "Szybki dostęp do panelu Django Admin, eksportu CSV i zarządzania kategoriami."
+
+msgid "Django Admin Panel"
+msgstr "Panel Django Admin"
+
+msgid "Direct database management for models & users"
+msgstr "Bezpośrednie zarządzanie bazą modeli i użytkowników"
+
+msgid "Export All Expenses (CSV)"
+msgstr "Eksportuj wszystkie wydatki (CSV)"
+
+msgid "Download full backup of recorded expenses"
+msgstr "Pobierz pełną kopię zapasową zapisanych wydatków"
+
+msgid "Categories & Saved Patterns"
+msgstr "Kategorie i zapisane wzorce"
+
+msgid "Manage categories and auto-categorization rules"
+msgstr "Zarządzaj kategoriami i regułami auto-kategoryzacji"
+
+msgid "Upload monthly bank statements"
+msgstr "Wgraj miesięczne wyciągi bankowe"
+
+msgid "Full Table / Bulk Edit"
+msgstr "Pełna tabela / Edycja masowa"
+
+msgid "Open Full Table"
+msgstr "Otwórz pełną tabelę"
+
+msgid "Full Table & Bulk Edit"
+msgstr "Pełna tabela i edycja masowa"
+
+msgid "Edit dates, names, amounts, categories, or save new patterns across all recorded expenses"
+msgstr "Edytuj daty, nazwy, kwoty, kategorie lub zapisuj nowe wzorce dla wszystkich wydatków"
+
+msgid "Back to Overview"
+msgstr "Powrót do widoku głównego"
+
+msgid "Showing"
+msgstr "Widok"
+
+msgid "Only Uncategorized"
+msgstr "Tylko bez kategorii"
+
+msgid "Show All"
+msgstr "Pokaż wszystkie"
+
+msgid "Save All Changes"
+msgstr "Zapisz wszystkie zmiany"
+
+msgid "Saved %(updated)s change(s), deleted %(deleted)s row(s), saved %(rules)s rule(s)."
+msgstr "Zapisano %(updated)s zmian, usunięto %(deleted)s wierszy, zapisano %(rules)s reguł."
+
+msgid "Weekly Spending, 4-Week Moving Avg & Trend"
+msgstr "Wydatki tygodniowe, średnia 4-tygodniowa i trend"
+
+msgid "4-Week Moving Avg"
+msgstr "Średnia 4-tygodniowa"
+
+msgid "Auto-categorize Unassigned"
+msgstr "Auto-kategoryzuj nieprzypisane"
+
+msgid "Auto-categorized %(count)s uncategorized expense(s)."
+msgstr "Automatycznie skategoryzowano %(count)s nieprzypisanych wydatków."
+
+msgid "No automatic category matches found for remaining expenses."
+msgstr "Nie znaleziono automatycznych dopasowań dla pozostałych wydatków."
+
+msgid "Auto-Categorization Proposals"
+msgstr "Propozycje auto-kategoryzacji"
+
+msgid "Review proposed categories before saving. Uncheck any row you want to skip."
+msgstr "Sprawdź proponowane kategorie przed zapisem. Odznacz wiersze, które chcesz pominąć."
+
+msgid "Proposed Category"
+msgstr "Proponowana kategoria"
+
+msgid "Source"
+msgstr "Źródło"
+
+msgid "Saved rule"
+msgstr "Zapisana reguła"
+
+msgid "Keyword"
+msgstr "Słowo kluczowe"
+
+msgid "Apply Selected"
+msgstr "Zastosuj zaznaczone"
+
+msgid "Median:"
+msgstr "Mediana:"
+
+msgid "EOM Forecast:"
+msgstr "Prognoza końca mies.:"
+
+msgid "Spending by Weekday"
+msgstr "Wydatki wg dnia tygodnia"
+
+msgid "Top 5 Merchants / Recipients"
+msgstr "Top 5 sklepów / odbiorców"
+
+msgid "Spending Spikes (Anomalies)"
+msgstr "Nietypowe skoki (Anomalie)"
+
+msgid "No unusual spikes detected."
+msgstr "Nie wykryto nietypowych skoków."
+
+msgid "Mon"
+msgstr "Pon"
+
+msgid "Tue"
+msgstr "Wt"
+
+msgid "Wed"
+msgstr "Śr"
+
+msgid "Thu"
+msgstr "Czw"
+
+msgid "Fri"
+msgstr "Pt"
+
+msgid "Sat"
+msgstr "Sob"
+
+msgid "Sun"
+msgstr "Nd"

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block meta_title %}{% trans "Admin & Settings" %} - {% trans "Finance Tracker" %}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">{% trans "Admin & Settings" %}</h1>
+  <p class="text-sm text-slate-400">{% trans "Customize application theme, manage data, and access administration tools" %}</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Theme Picker -->
+  <div class="lg:col-span-7 space-y-6">
+    <div class="ft-card p-6">
+      <h2 class="text-lg font-semibold text-white mb-1">{% trans "Application Theme" %}</h2>
+      <p class="text-xs text-slate-400 mb-5">{% trans "Choose your preferred color palette. Saved automatically in your browser." %}</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="theme-picker">
+        <button type="button" data-pick-theme="fintech" class="theme-option text-left p-4 rounded-2xl border-2 transition-all bg-[#1d1f2a] border-[#34384a] hover:border-[#67c8e0]">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-semibold text-sm text-white">Fintech Navy</span>
+            <span class="theme-active-badge hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#67c8e0] text-[#181a24]">{% trans "Active" %}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#1d1f2a] border border-white/20"></span>
+            <span class="w-6 h-6 rounded-full bg-[#272a38] border border-white/20"></span>
+            <span class="w-6 h-6 rounded-full bg-[#67c8e0]"></span>
+            <span class="w-6 h-6 rounded-full bg-[#e55b7a]"></span>
+            <span class="w-6 h-6 rounded-full bg-white"></span>
+          </div>
+        </button>
+
+        <button type="button" data-pick-theme="emerald" class="theme-option text-left p-4 rounded-2xl border-2 transition-all bg-[#0f1916] border-[#233831] hover:border-[#34d399]">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-semibold text-sm text-emerald-50">Midnight Emerald</span>
+            <span class="theme-active-badge hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34d399] text-[#0b1411]">{% trans "Active" %}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#0f1916] border border-white/20"></span>
+            <span class="w-6 h-6 rounded-full bg-[#162420] border border-white/20"></span>
+            <span class="w-6 h-6 rounded-full bg-[#34d399]"></span>
+            <span class="w-6 h-6 rounded-full bg-[#e55b7a]"></span>
+            <span class="w-6 h-6 rounded-full bg-white"></span>
+          </div>
+        </button>
+
+        <button type="button" data-pick-theme="violet" class="theme-option text-left p-4 rounded-2xl border-2 transition-all bg-[#171422] border-[#322c47] hover:border-[#a78bfa]">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-semibold text-sm text-violet-50">Royal Violet</span>
+            <span class="theme-active-badge hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#a78bfa] text-[#141021]">{% trans "Active" %}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#171422] border border-white/20"></span>
+            <span class="w-6 h-6 rounded-full bg-[#211d30] border border-white/20"></span>
+            <span class="w-6 h-6 rounded-full bg-[#a78bfa]"></span>
+            <span class="w-6 h-6 rounded-full bg-[#e55b7a]"></span>
+            <span class="w-6 h-6 rounded-full bg-white"></span>
+          </div>
+        </button>
+
+        <button type="button" data-pick-theme="light" class="theme-option text-left p-4 rounded-2xl border-2 transition-all bg-slate-100 border-slate-300 hover:border-blue-500">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-semibold text-sm text-slate-80">Clean Light</span>
+            <span class="theme-active-badge hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500 text-white">{% trans "Active" %}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-100 border border-slate-300"></span>
+            <span class="w-6 h-6 rounded-full bg-white border border-slate-300"></span>
+            <span class="w-6 h-6 rounded-full bg-blue-500"></span>
+            <span class="w-6 h-6 rounded-full bg-[#e55b7a]"></span>
+            <span class="w-6 h-6 rounded-full bg-slate-800"></span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Database Overview -->
+    <div class="ft-card p-6">
+      <h2 class="text-lg font-semibold text-white mb-4">{% trans "Database Overview" %}</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="rounded-xl bg-[#1d1f2a] border border-[#34384a] p-4">
+          <div class="text-xs text-slate-400">{% trans "Expenses" %}</div>
+          <div class="text-2xl font-bold font-mono text-white mt-1">{{ expenses_count }}</div>
+        </div>
+        <div class="rounded-xl bg-[#1d1f2a] border border-[#34384a] p-4">
+          <div class="text-xs text-slate-400">{% trans "Categories" %}</div>
+          <div class="text-2xl font-bold font-mono text-white mt-1">{{ categories_count }}</div>
+        </div>
+        <div class="rounded-xl bg-[#1d1f2a] border border-[#34384a] p-4">
+          <div class="text-xs text-slate-400">{% trans "Saved Rules" %}</div>
+          <div class="text-2xl font-bold font-mono ft-accent-text mt-1">{{ rules_count }}</div>
+        </div>
+        <div class="rounded-xl bg-[#1d1f2a] border border-[#34384a] p-4">
+          <div class="text-xs text-slate-400">{% trans "Uncategorized" %}</div>
+          <div class="text-2xl font-bold font-mono text-amber-400 mt-1">{{ uncategorized_count }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Tools White Card -->
+  <div class="lg:col-span-5">
+    <div class="ft-white-card p-6 space-y-4">
+      <h2 class="text-lg font-bold text-slate-800">{% trans "Administration & Data Tools" %}</h2>
+      <p class="text-xs text-slate-500">{% trans "Quick access to Django admin, CSV backup export, and category management." %}</p>
+
+      <div class="divide-y divide-slate-100">
+        <a href="/admin/" class="py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl px-2 transition-colors">
+          <div>
+            <div class="font-semibold text-sm text-slate-800">{% trans "Django Admin Panel" %}</div>
+            <div class="text-xs text-slate-400">{% trans "Direct database management for models & users" %}</div>
+          </div>
+          <span class="text-xs font-semibold text-[#1b7a94]">/admin/ →</span>
+        </a>
+
+        <a href="{% url 'expenses:export-csv' %}" class="py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl px-2 transition-colors">
+          <div>
+            <div class="font-semibold text-sm text-slate-800">{% trans "Export All Expenses (CSV)" %}</div>
+            <div class="text-xs text-slate-400">{% trans "Download full backup of recorded expenses" %}</div>
+          </div>
+          <span class="text-xs font-semibold text-[#1b7a94]">CSV ↓</span>
+        </a>
+
+        <a href="{% url 'expenses:category-list' %}" class="py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl px-2 transition-colors">
+          <div>
+            <div class="font-semibold text-sm text-slate-800">{% trans "Categories & Saved Patterns" %}</div>
+            <div class="text-xs text-slate-400">{% trans "Manage categories and auto-categorization rules" %}</div>
+          </div>
+          <span class="text-xs font-semibold text-[#1b7a94]">→</span>
+        </a>
+
+        <a href="{% url 'expenses:csv-import' %}" class="py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 rounded-xl px-2 transition-colors">
+          <div>
+            <div class="font-semibold text-sm text-slate-800">{% trans "Import Bank CSV" %}</div>
+            <div class="text-xs text-slate-400">{% trans "Upload monthly bank statements" %}</div>
+          </div>
+          <span class="text-xs font-semibold text-[#1b7a94]">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    function syncActiveThemeUI(activeTheme) {
+      document.querySelectorAll('.theme-option').forEach(function (btn) {
+        const isCurrent = btn.getAttribute('data-pick-theme') === activeTheme;
+        const badge = btn.querySelector('.theme-active-badge');
+        if (isCurrent) {
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#67c8e0]');
+          badge?.classList.remove('hidden');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-2', 'ring-[#67c8e0]');
+          badge?.classList.add('hidden');
+        }
+      });
+    }
+
+    const current = localStorage.getItem('ft_theme') || 'fintech';
+    syncActiveThemeUI(current);
+
+    document.querySelectorAll('.theme-option').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const chosen = this.getAttribute('data-pick-theme');
+        localStorage.setItem('ft_theme', chosen);
+        document.documentElement.setAttribute('data-ft-theme', chosen);
+        document.documentElement.setAttribute('data-theme', chosen === 'light' ? 'winter' : 'dark');
+        syncActiveThemeUI(chosen);
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -28,3 +28,14 @@ class AnalyticsAndTrendTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['use_weekly_chart'])
         self.assertEqual(len(response.context['period_chart']['labels']), 1)
+
+    def test_weekday_top_merchants_and_anomalies(self):
+        Expense.objects.create(name='Coffee', amount=10, date='2025-03-11', category=self.cat)
+        Expense.objects.create(name='Coffee', amount=12, date='2025-03-12', category=self.cat)
+        Expense.objects.create(name='Laptop', amount=5000, date='2025-03-13', category=self.cat)
+
+        response = self.client.get(reverse('expenses:analytics'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context['weekday_chart']['labels']), 7)
+        self.assertEqual(response.context['top_merchants'][0]['name'], 'Laptop')
+        self.assertEqual(response.context['anomalies'][0].name, 'Laptop')

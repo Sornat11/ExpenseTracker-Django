@@ -130,3 +130,18 @@ class CsvImportTests(TestCase):
         Expense.objects.create(name='No Cat', amount=12.34, date='2026-12-01')
         resp_list = self.client.get(reverse('expenses:expense-list'))
         self.assertEqual(resp_list.context['uncategorized_count'], 1)
+
+    def test_rule_keyword_normalization_and_local_tfidf_classifier(self):
+        from apps.expenses.services import extract_rule_keyword
+        from apps.imports.services.ml_categorizer import LocalExpenseClassifier
+
+        self.assertEqual(extract_rule_keyword('ROSSMANN 10 (000483849 748384)'), 'ROSSMANN')
+        self.assertEqual(extract_rule_keyword('ZABKA ZH005 K.1'), 'ZABKA')
+
+        clf = LocalExpenseClassifier([
+            ('GREEN MARKET KRAKOW', 'Food & Groceries'),
+            ('BLUE GYM FITNESS', 'Health'),
+        ])
+        self.assertEqual(clf.predict('GREEN MARKET WARSZAWA'), 'Food & Groceries')
+        self.assertEqual(clf.predict('BLUE GYM KRAKOW'), 'Health')
+        self.assertEqual(clf.predict('ZZZZZ UNKNOWN'), '')

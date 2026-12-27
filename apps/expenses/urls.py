@@ -4,13 +4,22 @@ from django.views.generic import CreateView, DeleteView, UpdateView
 from apps.analytics.views import AnalyticsView
 from apps.imports.views import CsvImportView
 from .models import Category, CategoryRule, Expense
-from .views import CategoryListView, ExpenseListView
+from .views import (
+    CategoryListView,
+    ExpenseBulkManageView,
+    ExpenseListView,
+    ExportCsvView,
+    SettingsView,
+)
 
 
 urlpatterns = [
     path('expense/list/',
          ExpenseListView.as_view(),
          name='expense-list'),
+    path('manage/',
+         ExpenseBulkManageView.as_view(),
+         name='expense-manage'),
     path('analytics/',
          AnalyticsView.as_view(),
          name='analytics'),
@@ -74,4 +83,10 @@ urlpatterns = [
              template_name='categories/category_delete.html'
          ),
          name='category-rule-delete'),
+    path('settings/',
+         SettingsView.as_view(),
+         name='settings'),
+    path('export-csv/',
+         ExportCsvView.as_view(),
+         name='export-csv'),
 ]

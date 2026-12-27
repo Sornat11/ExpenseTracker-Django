@@ -5,6 +5,7 @@ from .adapters import DjangoExpenseImportStore
 from .bank_extractors import extract_description
 from .categorization import auto_categorize_text, is_internal_transfer
 from .csv_parser import parse_amount, parse_date
+from .ml_categorizer import LocalExpenseClassifier
 from .ports import ExpenseImportStore
 
 
@@ -21,7 +22,9 @@ def _resolve_row_date(row, date_idx, fallback_date_indices):
     return raw_date, parsed_date
 
 
-def _resolve_row_category(row, name_idx, cat_idx, clean_name, override, auto_categorize, db_rules, default_cat_name):
+def _resolve_row_category(
+    row, name_idx, cat_idx, clean_name, override, auto_categorize, db_rules, default_cat_name, classifier=None
+):
     raw_cat = row[cat_idx].strip() if (cat_idx is not None and cat_idx < len(row)) else ''
     resolved_cat = raw_cat[:50] if raw_cat else ''
     if override.get('category'):
@@ -29,6 +32,8 @@ def _resolve_row_category(row, name_idx, cat_idx, clean_name, override, auto_cat
     elif not resolved_cat and auto_categorize:
         full_text = ' '.join(c for c in row[name_idx:] if c) + ' ' + clean_name
         resolved_cat = auto_categorize_text(full_text, db_rules=db_rules)
+        if not resolved_cat and classifier is not None:
+            resolved_cat = classifier.predict(clean_name)
     return resolved_cat or default_cat_name
 
 
@@ -52,6 +57,7 @@ def build_import_preview(
     row_overrides = row_overrides or {}
 
     db_rules = store.get_rule_pairs()
+    classifier = LocalExpenseClassifier(store.get_labeled_samples()) if auto_categorize else None
     default_cat_name = store.get_category_name_by_id(default_category_id)
     fallback_date_indices = [
         i for i, h in enumerate(headers)
@@ -73,7 +79,7 @@ def build_import_preview(
             clean_name = ' '.join(override['name'].split())[:50]
 
         resolved_cat = _resolve_row_category(
-            row, name_idx, cat_idx, clean_name, override, auto_categorize, db_rules, default_cat_name
+            row, name_idx, cat_idx, clean_name, override, auto_categorize, db_rules, default_cat_name, classifier
         )
 
         if override.get('skip'):

@@ -17,6 +17,15 @@ class DjangoExpenseImportStore:
             reverse=True,
         )
 
+    def get_labeled_samples(self) -> list[tuple[str, str]]:
+        return list(
+            Expense.objects
+            .filter(category__isnull=False)
+            .exclude(category__name__iexact='Savings')
+            .exclude(category__name__iexact='Oszczędności')
+            .values_list('name', 'category__name')
+        )
+
     def get_category_name_by_id(self, category_id: str) -> str:
         if not category_id:
             return ''

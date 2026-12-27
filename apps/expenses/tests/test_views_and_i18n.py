@@ -166,3 +166,76 @@ class LocalizationTests(TestCase):
         self.client.post(reverse('set_language'), {'language': 'pl', 'next': list_url})
         resp_pl = self.client.get(list_url)
         self.assertContains(resp_pl, 'Jedzenie i zakupy')
+
+
+class SettingsAndExportTests(TestCase):
+    def test_settings_view_and_csv_export(self):
+        cat = Category.objects.create(name='Food')
+        Expense.objects.create(name='Lunch', amount=25.50, date='2026-12-01', category=cat)
+
+        resp_settings = self.client.get(reverse('expenses:settings'))
+        self.assertEqual(resp_settings.status_code, 200)
+        self.assertEqual(resp_settings.context['expenses_count'], 1)
+        self.assertContains(resp_settings, 'Fintech Navy')
+
+        resp_export = self.client.get(reverse('expenses:export-csv'))
+        self.assertEqual(resp_export.status_code, 200)
+        self.assertIn('2026-12-01;Lunch;25.50;Food', resp_export.content.decode('utf-8-sig'))
+
+    def test_bulk_manage_view_updates_creates_category_and_saves_rule(self):
+        from apps.expenses.models import CategoryRule
+
+        exp1 = Expense.objects.create(name='LOCAL BAKERY', amount=12.00, date='2026-12-02')
+        exp2 = Expense.objects.create(name='OLD ITEM', amount=5.00, date='2026-12-03')
+
+        manage_url = reverse('expenses:expense-manage')
+        resp_get = self.client.get(manage_url)
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertEqual(len(resp_get.context['object_list']), 2)
+
+        resp_post = self.client.post(
+            manage_url,
+            {
+                'row_id': [str(exp1.id), str(exp2.id)],
+                f'name_{exp1.id}': 'LOCAL BAKERY',
+                f'date_{exp1.id}': '2026-12-02',
+                f'amount_{exp1.id}': '14.50',
+                f'category_{exp1.id}': 'Bakery',
+                f'save_rule_{exp1.id}': 'on',
+                f'delete_{exp2.id}': 'on',
+            },
+            follow=True
+        )
+        self.assertEqual(resp_post.status_code, 200)
+        exp1.refresh_from_db()
+        self.assertEqual(float(exp1.amount), 14.50)
+        self.assertEqual(exp1.category.name, 'Bakery')
+        self.assertFalse(Expense.objects.filter(pk=exp2.id).exists())
+        self.assertTrue(CategoryRule.objects.filter(keyword='LOCAL BAKERY', category__name='Bakery').exists())
+
+    def test_auto_categorize_proposal_modal_and_apply(self):
+        cat_food = Category.objects.create(name='Food & Groceries')
+        Expense.objects.create(name='GREEN MARKET KRAKOW', amount=30.00, date='2026-12-01', category=cat_food)
+        unassigned = Expense.objects.create(name='GREEN MARKET WARSZAWA', amount=45.00, date='2026-12-05')
+
+        manage_url = reverse('expenses:expense-manage')
+        resp_propose = self.client.post(manage_url, {'action': 'auto_categorize'}, follow=True)
+        self.assertEqual(resp_propose.status_code, 200)
+        proposals = resp_propose.context['autocat_proposals']
+        self.assertEqual(len(proposals), 1)
+        self.assertEqual(proposals[0]['category'], 'Food & Groceries')
+        self.assertEqual(proposals[0]['source'], 'ml')
+
+        resp_apply = self.client.post(
+            manage_url,
+            {
+                'action': 'apply_autocat',
+                'autocat_id': [str(unassigned.id)],
+                f'autocat_apply_{unassigned.id}': 'on',
+                f'autocat_cat_{unassigned.id}': 'Food & Groceries',
+            },
+            follow=True
+        )
+        self.assertEqual(resp_apply.status_code, 200)
+        unassigned.refresh_from_db()
+        self.assertEqual(unassigned.category.name, 'Food & Groceries')

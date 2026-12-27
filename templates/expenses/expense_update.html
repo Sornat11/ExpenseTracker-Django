@@ -3,45 +3,43 @@
 
 {% block content %}
 <div class="max-w-xl mx-auto">
-  <div class="card bg-base-100 shadow-sm border border-base-300">
-    <div class="card-body">
-      <h2 class="card-title text-2xl mb-4">{% trans "Update Expense" %}</h2>
+  <div class="ft-white-card p-6 sm:p-8">
+    <h2 class="text-2xl font-bold text-slate-800 mb-5">{% trans "Update Expense" %}</h2>
 
-      <form method="post" action="" class="space-y-4">
-        {% csrf_token %}
+    <form method="post" action="" class="space-y-4">
+      {% csrf_token %}
 
-        <div class="form-control">
-          <label for="{{ form.name.id_for_label }}" class="label"><span class="label-text font-medium">{% trans "Expense Name" %}</span></label>
-          <input type="text" class="input input-bordered w-full" id="{{ form.name.id_for_label }}" name="{{ form.name.name }}" value="{{ form.name.value|default_if_none:'' }}" required>
+      <div>
+        <label for="{{ form.name.id_for_label }}" class="block text-xs font-semibold text-slate-500 mb-1">{% trans "Expense Name" %}</label>
+        <input type="text" class="input input-bordered w-full bg-slate-50 border-slate-200 text-slate-800 rounded-xl" id="{{ form.name.id_for_label }}" name="{{ form.name.name }}" value="{{ form.name.value|default_if_none:'' }}" required>
+      </div>
+
+      <div>
+        <label for="{{ form.category.id_for_label }}" class="block text-xs font-semibold text-slate-500 mb-1">{% trans "Category" %}</label>
+        <select class="select select-bordered w-full bg-slate-50 border-slate-200 text-slate-800 rounded-xl" id="{{ form.category.id_for_label }}" name="{{ form.category.name }}">
+          <option value="">{% trans "No category" %}</option>
+          {% for category in form.category.field.queryset %}
+            <option value="{{ category.id }}" {% if category.id|stringformat:"s" == form.category.value|stringformat:"s" %}selected{% endif %}>{{ category.name|translate_category }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="{{ form.amount.id_for_label }}" class="block text-xs font-semibold text-slate-500 mb-1">{% trans "Amount" %}</label>
+          <input type="number" step="0.01" class="input input-bordered w-full bg-slate-50 border-slate-200 text-slate-800 rounded-xl" id="{{ form.amount.id_for_label }}" name="{{ form.amount.name }}" value="{{ form.amount.value|default_if_none:'' }}" required>
         </div>
-
-        <div class="form-control">
-          <label for="{{ form.category.id_for_label }}" class="label"><span class="label-text font-medium">{% trans "Category" %}</span></label>
-          <select class="select select-bordered w-full" id="{{ form.category.id_for_label }}" name="{{ form.category.name }}">
-            <option value="">{% trans "No category" %}</option>
-            {% for category in form.category.field.queryset %}
-              <option value="{{ category.id }}" {% if category.id|stringformat:"s" == form.category.value|stringformat:"s" %}selected{% endif %}>{{ category.name|translate_category }}</option>
-            {% endfor %}
-          </select>
+        <div>
+          <label for="{{ form.date.id_for_label }}" class="block text-xs font-semibold text-slate-500 mb-1">{% trans "Date" %}</label>
+          <input type="date" class="input input-bordered w-full bg-slate-50 border-slate-200 text-slate-800 rounded-xl" id="{{ form.date.id_for_label }}" name="{{ form.date.name }}" value="{{ form.date.value|date:'Y-m-d' }}" required>
         </div>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="form-control">
-            <label for="{{ form.amount.id_for_label }}" class="label"><span class="label-text font-medium">{% trans "Amount" %}</span></label>
-            <input type="number" step="0.01" class="input input-bordered w-full" id="{{ form.amount.id_for_label }}" name="{{ form.amount.name }}" value="{{ form.amount.value|default_if_none:'' }}" required>
-          </div>
-          <div class="form-control">
-            <label for="{{ form.date.id_for_label }}" class="label"><span class="label-text font-medium">{% trans "Date" %}</span></label>
-            <input type="date" class="input input-bordered w-full" id="{{ form.date.id_for_label }}" name="{{ form.date.name }}" value="{{ form.date.value|date:'Y-m-d' }}" required>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <a href="{% url 'expenses:expense-list' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
-          <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
-        </div>
-      </form>
-    </div>
+      <div class="flex justify-end gap-2 pt-3">
+        <a href="{% url 'expenses:expense-list' %}" class="btn btn-ghost rounded-xl text-slate-500">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn rounded-xl ft-btn-cyan px-6">{% trans "Save" %}</button>
+      </div>
+    </form>
   </div>
 </div>
 {% endblock %}

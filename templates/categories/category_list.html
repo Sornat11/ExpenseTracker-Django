@@ -4,78 +4,69 @@
 {% block content %}
 <div class="flex items-center justify-between mb-6">
   <div>
-    <h1 class="text-3xl font-bold tracking-tight">{% trans "Categories" %}</h1>
-    <p class="text-sm text-base-content/70">
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">{% trans "Categories" %}</h1>
+    <p class="text-sm text-slate-400">
       {% trans "Organize your expenses into categories" %} ·
-      <span class="font-medium">{% trans "Uncategorized expenses:" %} {{ uncategorized_count }}</span>
+      <span class="text-[#67c8e0] font-medium">{% trans "Uncategorized expenses:" %} {{ uncategorized_count }}</span>
     </p>
   </div>
-  <a href="{% url 'expenses:category-create' %}" class="btn btn-primary btn-sm">+ {% trans "Add Category" %}</a>
+  <a href="{% url 'expenses:category-create' %}" class="btn btn-sm rounded-xl ft-btn-cyan">+ {% trans "Add Category" %}</a>
 </div>
 
-<div class="card bg-base-100 shadow-sm border border-base-300 mb-8">
-  <div class="overflow-x-auto">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- Categories White Card -->
+  <div class="ft-white-card overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-100">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">{% trans "Categories" %}</h2>
+    </div>
     {% if object_list %}
-      <table class="table table-zebra">
-        <thead>
-          <tr>
-            <th>{% trans "Category Name" %}</th>
-            <th>{% trans "Number of Expenses" %}</th>
-            <th class="text-right">{% trans "Actions" %}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for obj in object_list %}
-            <tr class="hover">
-              <td class="font-medium">{{ obj.name|translate_category }}</td>
-              <td><span class="badge badge-ghost">{{ obj.expenses_count }}</span></td>
-              <td class="text-right space-x-1">
-                <a href="{% url 'expenses:category-edit' obj.id %}" class="btn btn-ghost btn-xs text-warning">{% trans "Edit" %}</a>
-                <a href="{% url 'expenses:category-delete' obj.id %}" class="btn btn-ghost btn-xs text-error">{% trans "Delete" %}</a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <div class="p-8 text-center text-base-content/60">{% trans "No categories available." %}</div>
-    {% endif %}
-  </div>
-</div>
-
-<!-- Saved Auto-Categorization Patterns -->
-<div class="card bg-base-100 shadow-sm border border-base-300">
-  <div class="card-body p-5">
-    <h2 class="card-title text-lg">{% trans "Saved Auto-Categorization Patterns" %}</h2>
-    <p class="text-xs text-base-content/70 mb-3">{% trans "Keywords saved during CSV imports are automatically applied to matching future expenses." %}</p>
-    {% if rules %}
-      <div class="overflow-x-auto">
-        <table class="table table-sm table-zebra">
-          <thead>
-            <tr>
-              <th>{% trans "Keyword / Pattern" %}</th>
-              <th>{% trans "Category" %}</th>
-              <th class="text-right">{% trans "Actions" %}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for rule in rules %}
-              <tr>
-                <td class="font-mono text-xs">{{ rule.keyword }}</td>
-                <td><span class="badge badge-outline badge-sm">{{ rule.category.name|translate_category }}</span></td>
-                <td class="text-right">
-                  <form method="post" action="{% url 'expenses:category-rule-delete' rule.id %}" class="inline">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-ghost btn-xs text-error">{% trans "Delete" %}</button>
-                  </form>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+      <div class="divide-y divide-slate-100">
+        {% for obj in object_list %}
+          <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-[#67c8e0]/15 text-[#1b7a94] flex items-center justify-center font-bold text-xs">
+                {{ obj.name|slice:":1"|upper }}
+              </div>
+              <div>
+                <div class="font-semibold text-slate-800">{{ obj.name|translate_category }}</div>
+                <div class="text-xs text-slate-400">{{ obj.expenses_count }} {% trans "transactions" %}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 whitespace-nowrap">
+              <a href="{% url 'expenses:category-edit' obj.id %}" class="px-2 py-1 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800">{% trans "Edit" %}</a>
+              <a href="{% url 'expenses:category-delete' obj.id %}" class="px-2 py-1 rounded-lg text-xs font-medium text-[#e55b7a] hover:bg-rose-50">{% trans "Delete" %}</a>
+            </div>
+          </div>
+        {% endfor %}
       </div>
     {% else %}
-      <p class="text-sm text-base-content/60">{% trans "No saved patterns yet. Save one from the CSV import preview!" %}</p>
+      <div class="p-8 text-center text-sm text-slate-400">{% trans "No categories available." %}</div>
+    {% endif %}
+  </div>
+
+  <!-- Saved Auto-Categorization Patterns -->
+  <div class="ft-card p-5">
+    <h2 class="text-base font-semibold text-white mb-1">{% trans "Saved Auto-Categorization Patterns" %}</h2>
+    <p class="text-xs text-slate-400 mb-4">{% trans "Keywords saved during CSV imports are automatically applied to matching future expenses." %}</p>
+    {% if rules %}
+      <div class="divide-y divide-[#34384a]">
+        {% for rule in rules %}
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-mono text-xs text-slate-200 truncate">{{ rule.keyword }}</div>
+              <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#67c8e0]/15 text-[#67c8e0] whitespace-nowrap">
+                {{ rule.category.name|translate_category }}
+              </span>
+            </div>
+            <form method="post" action="{% url 'expenses:category-rule-delete' rule.id %}" class="shrink-0">
+              {% csrf_token %}
+              <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#e55b7a] hover:bg-[#e55b7a]/10">{% trans "Delete" %}</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-slate-400 py-4">{% trans "No saved patterns yet. Save one from the CSV import preview!" %}</p>
     {% endif %}
   </div>
 </div>
