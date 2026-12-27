@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block meta_title %}{% trans "Accounts & Savings" %} - {% trans "Finance Tracker" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">{% trans "Accounts & Savings" %}</h1>
+    <p class="text-sm text-slate-400">{% trans "Track income, savings account growth, and cashflow balance" %}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'accounts:account-create' %}" class="btn btn-sm rounded-xl bg-[#272a38] border-[#34384a] text-slate-200 hover:bg-[#323648]">+ {% trans "Add Account" %}</a>
+    <a href="{% url 'accounts:tx-create' %}" class="btn btn-sm rounded-xl ft-btn-cyan">+ {% trans "Add Income / Transfer" %}</a>
+  </div>
+</div>
+
+<!-- Cashflow KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="ft-card p-5">
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">{% trans "Total Income" %}</div>
+    <div class="text-2xl font-bold text-[#4eb88b] mt-1 font-mono">+ {{ kpis.total_income|floatformat:2 }}</div>
+    <div class="text-xs text-slate-400 mt-1">{% trans "Recorded inflows" %}</div>
+  </div>
+  <div class="ft-card p-5">
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">{% trans "Total Expenses" %}</div>
+    <div class="text-2xl font-bold text-[#e55b7a] mt-1 font-mono">- {{ kpis.total_expenses|floatformat:2 }}</div>
+    <div class="text-xs text-slate-400 mt-1">{% trans "Recorded spending" %}</div>
+  </div>
+  <div class="ft-card p-5">
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">{% trans "Savings Balance" %}</div>
+    <div class="text-2xl font-bold ft-accent-text mt-1 font-mono">{{ kpis.total_savings_balance|floatformat:2 }}</div>
+    <div class="text-xs text-slate-400 mt-1">
+      Autooszczędzanie: <span class="font-mono text-slate-200">{{ kpis.auto_savings_total|floatformat:2 }}</span>
+      <span class="ft-accent-text font-semibold">({{ kpis.auto_savings_pct }}%)</span>
+    </div>
+    <div class="w-full bg-[#1d1f2a] rounded-full h-1.5 mt-2 overflow-hidden">
+      <div class="h-1.5 rounded-full bg-[#67c8e0]" style="width: {{ kpis.auto_savings_pct|stringformat:'.1f' }}%"></div>
+    </div>
+  </div>
+  <div class="ft-card p-5">
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">{% trans "Savings Rate" %}</div>
+    {% if kpis.savings_rate_pct is not None %}
+      <div class="text-2xl font-bold mt-1 font-mono {% if kpis.savings_rate_pct >= 0 %}text-[#4eb88b]{% else %}text-[#e55b7a]{% endif %}">
+        {{ kpis.savings_rate_pct }}%
+      </div>
+      <div class="text-xs text-slate-400 mt-1">{% trans "Income retained after expenses" %}</div>
+    {% else %}
+      <div class="text-2xl font-bold text-slate-500 mt-1">N/A</div>
+      <div class="text-xs text-slate-400 mt-1">{% trans "Import CSV or add income" %}</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Accounts Strip -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+  {% for item in accounts_info %}
+    <div class="ft-card p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider ft-accent-text">{{ item.account.get_account_type_display }}</span>
+          <div class="flex gap-1">
+            <a href="{% url 'accounts:account-edit' item.account.id %}" class="text-xs text-slate-400 hover:text-white px-1.5 py-0.5 rounded">{% trans "Edit" %}</a>
+            <a href="{% url 'accounts:account-delete' item.account.id %}" class="text-xs text-[#e55b7a] hover:underline px-1.5 py-0.5 rounded">{% trans "Delete" %}</a>
+          </div>
+        </div>
+        <h3 class="text-lg font-bold text-white">{{ item.account.name }}</h3>
+        <div class="text-2xl font-bold font-mono text-white mt-2">
+          {{ item.current_balance|floatformat:2 }} <span class="text-xs font-normal text-slate-400">{{ item.account.currency }}</span>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-[#34384a] flex items-center justify-between text-xs text-slate-400">
+        <span>+ {{ item.inflows|floatformat:2 }}</span>
+        <span>- {{ item.outflows|floatformat:2 }}</span>
+        <a href="?account={{ item.account.id }}" class="ft-accent-text hover:underline">{% trans "Filter" %} →</a>
+      </div>
+    </div>
+  {% empty %}
+    <div class="ft-card p-6 md:col-span-3 text-center text-sm text-slate-400">
+      {% trans "No accounts yet. Import a bank CSV or click '+ Add Account' to start tracking balances." %}
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Charts Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <div class="ft-card p-5">
+    <h2 class="text-base font-semibold text-white mb-3">{% trans "Savings Account Growth" %}</h2>
+    <div class="h-72 relative">
+      <canvas id="savingsGrowthChart"></canvas>
+    </div>
+  </div>
+
+  <div class="ft-card p-5">
+    <h2 class="text-base font-semibold text-white mb-3">{% trans "Income vs Expenses (Monthly)" %}</h2>
+    <div class="h-72 relative">
+      <canvas id="cashflowChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Account Transactions (Crisp White Card) -->
+<div class="ft-white-card overflow-hidden">
+  <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-500">{% trans "Account Transactions" %}</span>
+      {% if selected_account %}
+        <a href="{% url 'accounts:dashboard' %}" class="text-xs text-[#1b7a94] hover:underline">{% trans "Show All" %}</a>
+      {% endif %}
+    </div>
+    <span class="text-xs text-slate-400">{{ page_obj.paginator.count }} {% trans "entries" %}</span>
+  </div>
+
+  <div class="divide-y divide-slate-100">
+    {% for tx in transactions %}
+      <div class="px-5 py-3 flex items-center justify-between gap-4 hover:bg-slate-50">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 {% if tx.kind == 'transfer_out' %}bg-rose-50 text-[#e55b7a]{% else %}bg-emerald-50 text-[#4eb88b]{% endif %}">
+            {% if tx.kind == 'transfer_out' %}↗{% else %}↙{% endif %}
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm text-slate-800 truncate">{{ tx.name }}</div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span class="font-mono">{{ tx.date|date:"Y-m-d" }}</span>
+              <span>•</span>
+              <span>{{ tx.account.name }}</span>
+              <span>•</span>
+              <span class="badge badge-xs bg-slate-100 text-slate-600 border-0">{{ tx.get_kind_display }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <span class="font-mono font-bold text-sm {% if tx.kind == 'transfer_out' %}text-[#e55b7a]{% else %}text-[#4eb88b]{% endif %}">
+            {% if tx.kind == 'transfer_out' %}-{% else %}+{% endif %} {{ tx.amount|floatformat:2 }}
+          </span>
+          <a href="{% url 'accounts:tx-delete' tx.id %}" class="text-xs text-[#e55b7a] hover:underline">{% trans "Delete" %}</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="py-10 text-center text-sm text-slate-400">{% trans "No account transactions recorded yet." %}</div>
+    {% endfor %}
+  </div>
+
+  <div class="p-4 pt-0">
+    {% include "_pagination.html" %}
+  </div>
+</div>
+
+{{ savings_chart|json_script:"savings-chart-data" }}
+{{ cashflow_chart|json_script:"cashflow-chart-data" }}
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const savingsData = JSON.parse(document.getElementById('savings-chart-data').textContent);
+    const cashflowData = JSON.parse(document.getElementById('cashflow-chart-data').textContent);
+    const gridColor = 'rgba(148, 163, 184, 0.12)';
+    const tickColor = '#94a3b8';
+
+    const sCanvas = document.getElementById('savingsGrowthChart');
+    const sCtx = sCanvas.getContext('2d');
+    const sGrad = sCtx.createLinearGradient(0, 0, 0, 260);
+    sGrad.addColorStop(0, 'rgba(78, 184, 139, 0.45)');
+    sGrad.addColorStop(1, 'rgba(78, 184, 139, 0.0)');
+
+    new Chart(sCanvas, {
+      type: 'line',
+      data: {
+        labels: savingsData.labels,
+        datasets: [{
+          label: "{% trans 'Cumulative Savings' %}",
+          data: savingsData.balances,
+          borderColor: '#4eb88b',
+          backgroundColor: sGrad,
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointBackgroundColor: '#ffffff',
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('cashflowChart'), {
+      type: 'bar',
+      data: {
+        labels: cashflowData.labels,
+        datasets: [
+          {
+            label: "{% trans 'Income' %}",
+            data: cashflowData.income,
+            backgroundColor: 'rgba(78, 184, 139, 0.8)',
+            borderRadius: 6
+          },
+          {
+            label: "{% trans 'Expenses' %}",
+            data: cashflowData.expenses,
+            backgroundColor: 'rgba(229, 91, 122, 0.8)',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

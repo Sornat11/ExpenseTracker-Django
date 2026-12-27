@@ -14,4 +14,8 @@ urlpatterns = [
         'expenses/',
         include(('apps.expenses.urls', 'expenses'), namespace='expenses'),
     ),
+    path(
+        'accounts/',
+        include(('apps.accounts.urls', 'accounts'), namespace='accounts'),
+    ),
 ]

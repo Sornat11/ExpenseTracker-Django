@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <div class="ft-white-card p-6 sm:p-8">
+    <h2 class="text-2xl font-bold text-slate-800 mb-5">{% if object %}{% trans "Edit Account" %}{% else %}{% trans "Add Account" %}{% endif %}</h2>
+    <form method="post" action="" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 mb-1">{% trans "Account Name" %}</label>
+        <input type="text" name="name" value="{{ form.name.value|default_if_none:'' }}" class="input input-bordered w-full bg-slate-50 border-slate-200 text-slate-800 rounded-xl" required>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">{% trans "Account Type" %}</label>
+          <select name="account_type" class="select select-bordered w-full bg-slate-50 border-slate-200 text-slate-800 rounded-xl">
+            {% for val, label in form.fields.account_type.choices %}
+              <option value="{{ val }}" {% if form.account_type.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">{% trans "Currency" %}</label>
+          <input type="text" name="currency" value="{{ form.currency.value|default:'PLN' }}" class="input input-bordered w-full bg-slate-50 border-slate-200 text-slate-800 rounded-xl" required>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 mb-1">{% trans "Initial Balance" %}</label>
+        <input type="number" step="0.01" name="initial_balance" value="{{ form.initial_balance.value|default:'0.00' }}" class="input input-bordered w-full bg-slate-50 border-slate-200 text-slate-800 rounded-xl" required>
+      </div>
+      <div class="flex justify-end gap-2 pt-3">
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-ghost rounded-xl text-slate-500">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn rounded-xl ft-btn-cyan px-6">{% trans "Save" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

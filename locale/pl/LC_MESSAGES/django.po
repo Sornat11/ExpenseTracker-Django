@@ -666,3 +666,120 @@ msgstr "Sob"
 
 msgid "Sun"
 msgstr "Nd"
+
+msgid "Accounts"
+msgstr "Rachunki"
+
+msgid "Accounts & Savings"
+msgstr "Rachunki i oszczędności"
+
+msgid "Track income, savings account growth, and cashflow balance"
+msgstr "Śledź przychody, wzrost rachunku oszczędnościowego i bilans przepływów"
+
+msgid "Add Account"
+msgstr "Dodaj rachunek"
+
+msgid "Edit Account"
+msgstr "Edytuj rachunek"
+
+msgid "Add Income / Transfer"
+msgstr "Dodaj przychód / transfer"
+
+msgid "Total Income"
+msgstr "Łączne przychody"
+
+msgid "Recorded inflows"
+msgstr "Zapisane wpływy"
+
+msgid "Total Expenses"
+msgstr "Łączne wydatki"
+
+msgid "Recorded spending"
+msgstr "Zapisane wydatki"
+
+msgid "Savings Balance"
+msgstr "Saldo oszczędności"
+
+msgid "Savings & investment accounts"
+msgstr "Rachunki oszczędnościowe i inwestycyjne"
+
+msgid "Savings Rate"
+msgstr "Stopa oszczędności"
+
+msgid "Income retained after expenses"
+msgstr "Część przychodów pozostała po wydatkach"
+
+msgid "Import CSV or add income"
+msgstr "Zaimportuj CSV lub dodaj przychód"
+
+msgid "Filter"
+msgstr "Filtruj"
+
+msgid "No accounts yet. Import a bank CSV or click '+ Add Account' to start tracking balances."
+msgstr "Brak rachunków. Zaimportuj wyciąg CSV lub kliknij '+ Dodaj rachunek', aby śledzić salda."
+
+msgid "Savings Account Growth"
+msgstr "Wzrost rachunku oszczędnościowego"
+
+msgid "Income vs Expenses (Monthly)"
+msgstr "Przychody vs Wydatki (miesięcznie)"
+
+msgid "Account Transactions"
+msgstr "Operacje na rachunkach"
+
+msgid "entries"
+msgstr "wpisów"
+
+msgid "No account transactions recorded yet."
+msgstr "Brak zapisanych operacji na rachunkach."
+
+msgid "Cumulative Savings"
+msgstr "Skumulowane oszczędności"
+
+msgid "Income"
+msgstr "Przychody"
+
+msgid "Checking"
+msgstr "Bieżące"
+
+msgid "Investment"
+msgstr "Inwestycyjne"
+
+msgid "Savings Transfer In"
+msgstr "Wpłata na oszczędności"
+
+msgid "Transfer Out"
+msgstr "Wypłata / przelew wychodzący"
+
+msgid "Account Name"
+msgstr "Nazwa rachunku"
+
+msgid "Account Type"
+msgstr "Typ rachunku"
+
+msgid "Currency"
+msgstr "Waluta"
+
+msgid "Initial Balance"
+msgstr "Saldo początkowe"
+
+msgid "Account"
+msgstr "Rachunek"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Confirm Deletion"
+msgstr "Potwierdź usunięcie"
+
+msgid "Are you sure you want to delete this item?"
+msgstr "Czy na pewno chcesz usunąć ten element?"
+
+msgid "Imported %(imported)s expenses and %(flows)s account transactions (skipped %(dups)s duplicates)."
+msgstr "Zaimportowano %(imported)s wydatków oraz %(flows)s operacji na rachunkach (pominięto %(dups)s duplikatów)."
+
+msgid "Income / Transfers:"
+msgstr "Przychody / Transfery:"
+
+msgid "Auto-categorize (Rules + ML)"
+msgstr "Auto-kategoryzacja (Reguły + ML)"

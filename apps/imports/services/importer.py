@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from apps.accounts.models import AccountTransaction
+from apps.accounts.services import record_account_flows
 from apps.expenses.services import normalize_category_name
 from .adapters import DjangoExpenseImportStore
 from .bank_extractors import extract_description
@@ -27,14 +29,21 @@ def _resolve_row_category(
 ):
     raw_cat = row[cat_idx].strip() if (cat_idx is not None and cat_idx < len(row)) else ''
     resolved_cat = raw_cat[:50] if raw_cat else ''
+    match_note = ''
     if override.get('category'):
         resolved_cat = ' '.join(override['category'].split())[:50]
     elif not resolved_cat and auto_categorize:
         full_text = ' '.join(c for c in row[name_idx:] if c) + ' ' + clean_name
         resolved_cat = auto_categorize_text(full_text, db_rules=db_rules)
-        if not resolved_cat and classifier is not None:
-            resolved_cat = classifier.predict(clean_name)
-    return resolved_cat or default_cat_name
+        if resolved_cat:
+            has_keyword = bool(auto_categorize_text(full_text))
+            match_note = 'Keyword' if has_keyword else 'Rule'
+        elif classifier is not None:
+            ml_cat, ml_pct = classifier.predict_with_details(clean_name)
+            if ml_cat:
+                resolved_cat = ml_cat
+                match_note = f'ML {ml_pct}%'
+    return (resolved_cat or default_cat_name), match_note
 
 
 def build_import_preview(
@@ -78,7 +87,7 @@ def build_import_preview(
         if override.get('name'):
             clean_name = ' '.join(override['name'].split())[:50]
 
-        resolved_cat = _resolve_row_category(
+        resolved_cat, match_note = _resolve_row_category(
             row, name_idx, cat_idx, clean_name, override, auto_categorize, db_rules, default_cat_name, classifier
         )
 
@@ -103,6 +112,7 @@ def build_import_preview(
                 'category': resolved_cat,
                 'status': 'skipped',
                 'reason': 'Internal / savings transfer',
+                'flow_kind': AccountTransaction.KIND_TRANSFER_IN if (parsed_date and parsed_amount is not None and parsed_amount < 0) else '',
             })
             continue
 
@@ -139,6 +149,7 @@ def build_import_preview(
                 'category': resolved_cat,
                 'status': 'skipped',
                 'reason': 'Income / positive amount',
+                'flow_kind': AccountTransaction.KIND_INCOME,
             })
             continue
 
@@ -153,14 +164,16 @@ def build_import_preview(
             'amount_dec': final_amount,
             'category': resolved_cat,
             'status': 'ready',
-            'reason': '',
+            'reason': match_note,
         })
 
     existing_keys = store.get_existing_keys(candidate_dates)
     seen_in_file = set()
-    counts = {'ready': 0, 'duplicate': 0, 'skipped': 0, 'invalid': 0, 'uncategorized': 0}
+    counts = {'ready': 0, 'duplicate': 0, 'skipped': 0, 'invalid': 0, 'uncategorized': 0, 'flows': 0}
 
     for item in parsed_candidates:
+        if item.get('flow_kind'):
+            counts['flows'] += 1
         if item['status'] == 'ready':
             key = (item['date_obj'], item['name'], item['amount_dec'])
             if key in existing_keys or key in seen_in_file:
@@ -198,7 +211,7 @@ def apply_post_overrides(post_data, existing_overrides, store: ExpenseImportStor
 
 
 def commit_csv_import(payload, store: ExpenseImportStore | None = None):
-    """Validate ready rows and bulk-create expenses via store. Returns (imported_count, counts)."""
+    """Validate ready rows and bulk-create expenses + account flows. Returns (imported_expenses, imported_flows, counts)."""
     store = store or DjangoExpenseImportStore()
     preview_rows, counts = build_import_preview(
         payload['headers'],
@@ -212,7 +225,8 @@ def commit_csv_import(payload, store: ExpenseImportStore | None = None):
         store=store,
     )
     ready_items = [item for item in preview_rows if item['status'] == 'ready']
-    if not ready_items:
-        return 0, counts
-    imported = store.bulk_create_expenses(ready_items)
-    return imported, counts
+    imported_expenses = store.bulk_create_expenses(ready_items) if ready_items else 0
+
+    flow_items = [item for item in preview_rows if item.get('flow_kind')]
+    imported_flows = record_account_flows(flow_items) if flow_items else 0
+    return imported_expenses, imported_flows, counts

@@ -12,6 +12,7 @@ INSTALLED_APPS = [
     'apps.expenses.apps.ExpensesConfig',
     'apps.analytics.apps.AnalyticsConfig',
     'apps.imports.apps.ImportsConfig',
+    'apps.accounts.apps.AccountsConfig',
 ]
 
 MIDDLEWARE = [

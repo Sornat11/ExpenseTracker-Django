@@ -136,7 +136,7 @@
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <label class="label cursor-pointer gap-2 py-0 pr-2">
             <input type="checkbox" name="auto_categorize" class="checkbox checkbox-xs rounded border-slate-500 checked:bg-[#67c8e0] checked:border-[#67c8e0]" {% if auto_categorize %}checked{% endif %}>
-            <span class="text-xs font-medium text-slate-200">{% trans "Auto-categorize by keywords" %}</span>
+            <span class="text-xs font-medium text-slate-200">{% trans "Auto-categorize (Rules + ML)" %}</span>
           </label>
           <label class="label cursor-pointer gap-2 py-0 pr-2">
             <input type="checkbox" name="skip_transfers" class="checkbox checkbox-xs rounded border-slate-500 checked:bg-[#67c8e0] checked:border-[#67c8e0]" {% if skip_transfers %}checked{% endif %}>
@@ -146,13 +146,16 @@
           <span class="inline-flex items-center rounded-full bg-[#67c8e0]/20 text-[#67c8e0] px-2.5 py-1 font-medium">{% trans "Uncategorized:" %} {{ counts.uncategorized }}</span>
           <span class="inline-flex items-center rounded-full bg-amber-500/20 text-amber-300 px-2.5 py-1 font-medium">{% trans "Duplicates:" %} {{ counts.duplicate }}</span>
           <span class="inline-flex items-center rounded-full bg-white/10 text-slate-300 px-2.5 py-1 font-medium">{% trans "Skipped:" %} {{ counts.skipped }}</span>
+          {% if counts.flows > 0 %}
+            <span class="inline-flex items-center rounded-full bg-[#4eb88b]/20 text-[#8ce8be] px-2.5 py-1 font-medium">{% trans "Income / Transfers:" %} {{ counts.flows }}</span>
+          {% endif %}
           {% if counts.invalid > 0 %}
             <span class="inline-flex items-center rounded-full bg-[#e55b7a]/20 text-[#ff9bb0] px-2.5 py-1 font-medium">{% trans "Invalid:" %} {{ counts.invalid }}</span>
           {% endif %}
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="submit" name="action" value="preview" class="btn btn-sm rounded-xl bg-[#1d1f2a] border-[#34384a] text-slate-200 hover:bg-[#323648]">{% trans "Update Preview & Save Rules" %}</button>
-          <button type="submit" name="action" value="commit" class="btn btn-sm rounded-xl ft-btn-cyan" {% if counts.ready == 0 %}disabled{% endif %}>
+          <button type="submit" name="action" value="commit" class="btn btn-sm rounded-xl ft-btn-cyan" {% if counts.ready == 0 and counts.flows == 0 %}disabled{% endif %}>
             {% blocktrans with count=counts.ready %}Import {{ count }} Expenses{% endblocktrans %}
           </button>
         </div>

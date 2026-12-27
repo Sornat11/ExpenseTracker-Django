@@ -136,18 +136,18 @@ class CsvImportView(View):
             return redirect(f"{reverse('expenses:csv-import')}?preview_filter={pf}&preview_page={pp}")
 
         if action == 'commit':
-            imported, counts = commit_csv_import(payload)
-            if imported == 0:
+            imported, imported_flows, counts = commit_csv_import(payload)
+            if imported == 0 and imported_flows == 0:
                 messages.warning(request, _('No new expenses to import.'))
                 return redirect('expenses:csv-import')
 
             request.session.pop(self.session_key, None)
             messages.success(
                 request,
-                _("Imported %(imported)s expenses (skipped %(dups)s duplicates, %(skipped)s non-expenses).") % {
+                _("Imported %(imported)s expenses and %(flows)s account transactions (skipped %(dups)s duplicates).") % {
                     'imported': imported,
+                    'flows': imported_flows,
                     'dups': counts['duplicate'],
-                    'skipped': counts['skipped'],
                 }
             )
             return redirect('expenses:expense-list')

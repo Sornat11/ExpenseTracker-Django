@@ -183,7 +183,7 @@
                 </div>
               </div>
               <div class="w-full bg-[#1d1f2a] rounded-full h-2 overflow-hidden">
-                <div class="h-2 rounded-full {% if item.raw_name == '-' %}bg-amber-400{% else %}bg-[#67c8e0]{% endif %}" style="width: {{ item.pct }}%"></div>
+                <div class="h-2 rounded-full {% if item.raw_name == '-' %}bg-amber-400{% else %}bg-[#67c8e0]{% endif %}" style="width: {{ item.pct|stringformat:'.1f' }}%"></div>
               </div>
             </div>
           {% empty %}
@@ -195,17 +195,22 @@
       <div class="ft-card p-5">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-semibold text-white">{% trans "Summary per Year & Month" %}</h3>
-          <span class="text-xs text-slate-400">{{ monthly_breakdown|length }}</span>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-400">{{ monthly_breakdown|length }}</span>
+            {% if monthly_breakdown|length > 12 %}
+              <a href="{% url 'expenses:analytics' %}" class="ft-accent-text hover:underline">{% trans "Analytics" %} →</a>
+            {% endif %}
+          </div>
         </div>
         <div class="space-y-3.5">
-          {% for row in monthly_breakdown %}
+          {% for row in monthly_breakdown|slice:":12" %}
             <div>
               <div class="flex items-center justify-between text-sm mb-1.5">
                 <span class="font-mono font-medium text-slate-200">{{ row.label }}</span>
                 <span class="font-mono font-semibold text-white">{{ row.amount|floatformat:2 }}</span>
               </div>
               <div class="w-full bg-[#1d1f2a] rounded-full h-2 overflow-hidden">
-                <div class="h-2 rounded-full bg-gradient-to-r from-[#67c8e0] to-[#4eb88b]" style="width: {{ row.pct }}%"></div>
+                <div class="h-2 rounded-full bg-gradient-to-r from-[#67c8e0] to-[#4eb88b]" style="width: {{ row.pct|stringformat:'.1f' }}%"></div>
               </div>
             </div>
           {% empty %}
