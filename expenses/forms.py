@@ -1,6 +1,8 @@
 from django import forms
-from .models import Expense, Category
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
+from .models import Expense, Category
 
 
 class ExpenseSearchForm(forms.ModelForm):
@@ -19,14 +21,14 @@ class ExpenseSearchForm(forms.ModelForm):
         widget=forms.CheckboxSelectMultiple
     )
     sort_by = forms.ChoiceField(
-        choices=[('category', 'Category'), ('date', 'Date')],
+        choices=[('category', _lazy('Category')), ('date', _lazy('Date'))],
         required=False,
-        initial='date'  
+        initial='date'
     )
     order = forms.ChoiceField(
-        choices=[('asc', 'Ascending'), ('desc', 'Descending')],
+        choices=[('asc', _lazy('Ascending')), ('desc', _lazy('Descending'))],
         required=False,
-        initial='asc'  
+        initial='asc'
     )    
 
     class Meta:
@@ -45,6 +47,6 @@ class ExpenseSearchForm(forms.ModelForm):
         if date_from and date_to:
             if date_from > date_to:
                 raise ValidationError(
-                    "The start date (date_from) cannot be later than the end date (date_to)."
+                    _("The start date (date_from) cannot be later than the end date (date_to).")
                 )
         return cleaned_data

@@ -1,36 +1,82 @@
 {% extends "base.html" %}
+{% load i18n category_tags %}
 
 {% block content %}
-  <div class="container mt-4">
-    <!-- Title -->
-    <h2 class="mb-4 text-dark" style="font-size: 2.5rem; font-weight: bold;">Categories</h2>
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight">{% trans "Categories" %}</h1>
+    <p class="text-sm text-base-content/70">
+      {% trans "Organize your expenses into categories" %} ·
+      <span class="font-medium">{% trans "Uncategorized expenses:" %} {{ uncategorized_count }}</span>
+    </p>
+  </div>
+  <a href="{% url 'expenses:category-create' %}" class="btn btn-primary btn-sm">+ {% trans "Add Category" %}</a>
+</div>
 
-    <a href="{% url 'expenses:category-create' %}" class="btn btn-primary mb-3">Add Category</a>
-
+<div class="card bg-base-100 shadow-sm border border-base-300 mb-8">
+  <div class="overflow-x-auto">
     {% if object_list %}
-      <table class="table table-striped table-bordered">
+      <table class="table table-zebra">
         <thead>
           <tr>
-            <th scope="col">Category Name</th>
-            <th scope="col">Number of Expenses</th> <!-- Nowa kolumna -->
-            <th scope="col">Actions</th>
+            <th>{% trans "Category Name" %}</th>
+            <th>{% trans "Number of Expenses" %}</th>
+            <th class="text-right">{% trans "Actions" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for obj in object_list %}
-            <tr>
-              <td>{{ obj.name }}</td>
-              <td>{{ obj.expenses_count }}</td> <!-- Ilość wydatków -->
-              <td>
-                <a href="{% url 'expenses:category-edit' obj.id %}" class="btn btn-warning btn-sm">Edit</a>
-                <a href="{% url 'expenses:category-delete' obj.id %}" class="btn btn-danger btn-sm">Delete</a>
+            <tr class="hover">
+              <td class="font-medium">{{ obj.name|translate_category }}</td>
+              <td><span class="badge badge-ghost">{{ obj.expenses_count }}</span></td>
+              <td class="text-right space-x-1">
+                <a href="{% url 'expenses:category-edit' obj.id %}" class="btn btn-ghost btn-xs text-warning">{% trans "Edit" %}</a>
+                <a href="{% url 'expenses:category-delete' obj.id %}" class="btn btn-ghost btn-xs text-error">{% trans "Delete" %}</a>
               </td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     {% else %}
-      <p>No categories available.</p>
+      <div class="p-8 text-center text-base-content/60">{% trans "No categories available." %}</div>
     {% endif %}
   </div>
+</div>
+
+<!-- Saved Auto-Categorization Patterns -->
+<div class="card bg-base-100 shadow-sm border border-base-300">
+  <div class="card-body p-5">
+    <h2 class="card-title text-lg">{% trans "Saved Auto-Categorization Patterns" %}</h2>
+    <p class="text-xs text-base-content/70 mb-3">{% trans "Keywords saved during CSV imports are automatically applied to matching future expenses." %}</p>
+    {% if rules %}
+      <div class="overflow-x-auto">
+        <table class="table table-sm table-zebra">
+          <thead>
+            <tr>
+              <th>{% trans "Keyword / Pattern" %}</th>
+              <th>{% trans "Category" %}</th>
+              <th class="text-right">{% trans "Actions" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rule in rules %}
+              <tr>
+                <td class="font-mono text-xs">{{ rule.keyword }}</td>
+                <td><span class="badge badge-outline badge-sm">{{ rule.category.name|translate_category }}</span></td>
+                <td class="text-right">
+                  <form method="post" action="{% url 'expenses:category-rule-delete' rule.id %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-xs text-error">{% trans "Delete" %}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-sm text-base-content/60">{% trans "No saved patterns yet. Save one from the CSV import preview!" %}</p>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% load i18n category_tags %}
+
+{% block meta_title %}{% trans "Import CSV" %} - {% trans "Finance Tracker" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight">{% trans "Import Bank CSV" %}</h1>
+    <p class="text-sm text-base-content/70">{% trans "Upload monthly bank statements, map columns, and preview before importing" %}</p>
+  </div>
+  {% if has_file %}
+    <form method="post" action="">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="clear">
+      <button type="submit" class="btn btn-ghost btn-sm text-error">{% trans "Clear & Upload Another File" %}</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if not has_file %}
+  <div class="max-w-2xl mx-auto">
+    <div class="card bg-base-100 shadow-sm border border-base-300">
+      <div class="card-body">
+        <h2 class="card-title text-xl mb-2">{% trans "Step 1: Upload CSV Statement" %}</h2>
+        <p class="text-sm text-base-content/70 mb-4">
+          {% trans "Supports UTF-8 and Windows-1250 encodings, comma or semicolon separators, and automatic column detection." %}
+        </p>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="upload">
+
+          <div class="form-control">
+            <label class="label"><span class="label-text font-medium">{% trans "CSV File" %}</span></label>
+            <input type="file" name="csv_file" accept=".csv,text/csv" class="file-input file-input-bordered file-input-primary w-full" required>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="form-control">
+              <label class="label"><span class="label-text font-medium">{% trans "Amount Sign Mode" %}</span></label>
+              <select name="sign_mode" class="select select-bordered w-full">
+                <option value="negative_only" selected>{% trans "Only negative amounts (bank statement)" %}</option>
+                <option value="all_abs">{% trans "All non-zero amounts as expenses" %}</option>
+              </select>
+            </div>
+            <div class="form-control">
+              <label class="label"><span class="label-text font-medium">{% trans "Default Category (optional)" %}</span></label>
+              <select name="default_category_id" class="select select-bordered w-full">
+                <option value="">{% trans "Uncategorized" %}</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="btn btn-primary">{% trans "Upload & Preview" %}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <form method="post" action="" class="space-y-6">
+    {% csrf_token %}
+    <input type="hidden" name="preview_filter" value="{{ preview_filter }}">
+    <input type="hidden" name="preview_page" value="{{ preview_page_obj.number }}">
+
+    <!-- Step 2: Column Mapping -->
+    <div class="card bg-base-100 shadow-sm border border-base-300/80 rounded-2xl">
+      <div class="card-body p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="card-title text-lg font-semibold">{% trans "Step 2: Map Columns & Options" %}</h2>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-base-200/80 px-3 py-1 text-xs font-medium text-base-content/80">
+            {{ filename }} · {{ total_rows }} {% trans "rows" %}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text text-xs font-medium text-base-content/70">{% trans "Date Column" %}</span></label>
+            <select name="col_date" class="select select-bordered select-sm rounded-lg w-full">
+              {% for h in headers %}
+                <option value="{{ forloop.counter0 }}" {% if mapping.date|stringformat:"s" == forloop.counter0|stringformat:"s" %}selected{% endif %}>{{ h }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text text-xs font-medium text-base-content/70">{% trans "Name / Description" %}</span></label>
+            <select name="col_name" class="select select-bordered select-sm rounded-lg w-full">
+              {% for h in headers %}
+                <option value="{{ forloop.counter0 }}" {% if mapping.name|stringformat:"s" == forloop.counter0|stringformat:"s" %}selected{% endif %}>{{ h }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text text-xs font-medium text-base-content/70">{% trans "Amount Column" %}</span></label>
+            <select name="col_amount" class="select select-bordered select-sm rounded-lg w-full">
+              {% for h in headers %}
+                <option value="{{ forloop.counter0 }}" {% if mapping.amount|stringformat:"s" == forloop.counter0|stringformat:"s" %}selected{% endif %}>{{ h }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text text-xs font-medium text-base-content/70">{% trans "Category Column" %}</span></label>
+            <select name="col_category" class="select select-bordered select-sm rounded-lg w-full">
+              <option value="">-- {% trans "None" %} --</option>
+              {% for h in headers %}
+                <option value="{{ forloop.counter0 }}" {% if mapping.category|stringformat:"s" == forloop.counter0|stringformat:"s" %}selected{% endif %}>{{ h }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text text-xs font-medium text-base-content/70">{% trans "Default Category" %}</span></label>
+            <select name="default_category_id" class="select select-bordered select-sm rounded-lg w-full">
+              <option value="">{% trans "Uncategorized" %}</option>
+              {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if default_category_id|stringformat:"s" == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text text-xs font-medium text-base-content/70">{% trans "Sign Mode" %}</span></label>
+            <select name="sign_mode" class="select select-bordered select-sm rounded-lg w-full">
+              <option value="negative_only" {% if sign_mode == 'negative_only' %}selected{% endif %}>{% trans "Negative only" %}</option>
+              <option value="all_abs" {% if sign_mode == 'all_abs' %}selected{% endif %}>{% trans "All as expenses" %}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-base-200">
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="label cursor-pointer gap-2 py-0 pr-2">
+              <input type="checkbox" name="auto_categorize" class="checkbox checkbox-xs checkbox-primary rounded" {% if auto_categorize %}checked{% endif %}>
+              <span class="label-text text-xs font-medium">{% trans "Auto-categorize by keywords" %}</span>
+            </label>
+            <label class="label cursor-pointer gap-2 py-0 pr-2">
+              <input type="checkbox" name="skip_transfers" class="checkbox checkbox-xs checkbox-primary rounded" {% if skip_transfers %}checked{% endif %}>
+              <span class="label-text text-xs font-medium">{% trans "Skip internal / savings transfers" %}</span>
+            </label>
+            <span class="inline-flex items-center rounded-full bg-emerald-500/15 text-emerald-700 px-2.5 py-1 font-medium">{% trans "Ready:" %} {{ counts.ready }}</span>
+            <span class="inline-flex items-center rounded-full bg-sky-500/15 text-sky-700 px-2.5 py-1 font-medium">{% trans "Uncategorized:" %} {{ counts.uncategorized }}</span>
+            <span class="inline-flex items-center rounded-full bg-amber-500/15 text-amber-700 px-2.5 py-1 font-medium">{% trans "Duplicates:" %} {{ counts.duplicate }}</span>
+            <span class="inline-flex items-center rounded-full bg-base-200 text-base-content/70 px-2.5 py-1 font-medium">{% trans "Skipped:" %} {{ counts.skipped }}</span>
+            {% if counts.invalid > 0 %}
+              <span class="inline-flex items-center rounded-full bg-rose-500/15 text-rose-700 px-2.5 py-1 font-medium">{% trans "Invalid:" %} {{ counts.invalid }}</span>
+            {% endif %}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" name="action" value="preview" class="btn btn-outline btn-sm rounded-lg">{% trans "Update Preview & Save Rules" %}</button>
+            <button type="submit" name="action" value="commit" class="btn btn-primary btn-sm rounded-lg" {% if counts.ready == 0 %}disabled{% endif %}>
+              {% blocktrans with count=counts.ready %}Import {{ count }} Expenses{% endblocktrans %}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Table (Inline Editable) -->
+    <div class="card bg-base-100 shadow-sm border border-base-300/80 rounded-2xl">
+      <div class="card-body p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="card-title text-base">
+              {% trans "Preview" %} ({{ preview_page_obj.start_index }}–{{ preview_page_obj.end_index }} / {{ filtered_total }})
+            </h3>
+            <span class="text-xs text-base-content/70">{% trans "Edit name/category inline and check 'Save rule' to remember patterns for future imports." %}</span>
+          </div>
+          <div class="join">
+            <a href="?preview_filter=all" class="join-item btn btn-xs {% if preview_filter == 'all' %}btn-primary{% else %}btn-ghost border-base-300{% endif %}">{% trans "All" %} ({{ total_rows }})</a>
+            <a href="?preview_filter=uncategorized" class="join-item btn btn-xs {% if preview_filter == 'uncategorized' %}btn-info{% else %}btn-ghost border-base-300{% endif %}">{% trans "Uncategorized" %} ({{ counts.uncategorized }})</a>
+            <a href="?preview_filter=ready" class="join-item btn btn-xs {% if preview_filter == 'ready' %}btn-primary{% else %}btn-ghost border-base-300{% endif %}">{% trans "Ready" %} ({{ counts.ready }})</a>
+            <a href="?preview_filter=duplicate" class="join-item btn btn-xs {% if preview_filter == 'duplicate' %}btn-primary{% else %}btn-ghost border-base-300{% endif %}">{% trans "Duplicates" %} ({{ counts.duplicate }})</a>
+            <a href="?preview_filter=skipped" class="join-item btn btn-xs {% if preview_filter == 'skipped' %}btn-primary{% else %}btn-ghost border-base-300{% endif %}">{% trans "Skipped" %} ({{ counts.skipped }})</a>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[36rem] rounded-xl border border-base-200">
+          <table class="table table-xs">
+            <thead class="sticky top-0 bg-base-200/90 backdrop-blur z-10 text-base-content/70">
+              <tr>
+                <th>{% trans "Row" %}</th>
+                <th>{% trans "Status" %}</th>
+                <th>{% trans "Date" %}</th>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "Category" %}</th>
+                <th class="text-center">{% trans "Save rule" %}</th>
+                <th class="text-center">{% trans "Skip" %}</th>
+                <th class="text-right">{% trans "Amount" %}</th>
+                <th>{% trans "Note" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in preview_rows %}
+                <tr class="{% if row.status == 'ready' and not row.category %}bg-amber-500/10 hover:bg-amber-500/15 border-l-4 border-l-amber-400{% else %}hover:bg-base-200/40{% endif %} border-b border-base-200/70">
+                  <td class="text-base-content/40 font-mono">{{ row.row_num }}</td>
+                  <td>
+                    {% if row.status == 'ready' %}
+                      <span class="badge badge-sm bg-emerald-500/15 text-emerald-700 border-0 font-medium">{% trans "Ready" %}</span>
+                    {% elif row.status == 'duplicate' %}
+                      <span class="badge badge-sm bg-amber-500/15 text-amber-700 border-0 font-medium">{% trans "Duplicate" %}</span>
+                    {% elif row.status == 'skipped' %}
+                      <span class="badge badge-sm bg-base-300/60 text-base-content/70 border-0 font-medium">{% trans "Skipped" %}</span>
+                    {% else %}
+                      <span class="badge badge-sm bg-rose-500/15 text-rose-700 border-0 font-medium">{% trans "Invalid" %}</span>
+                    {% endif %}
+                  </td>
+                  <td class="font-mono text-xs text-base-content/80 whitespace-nowrap">{{ row.date }}</td>
+                  <td class="min-w-[210px]">
+                    <input type="text" name="row_name_{{ row.row_num }}" value="{{ row.name }}" maxlength="50" class="input input-ghost input-xs w-full hover:bg-base-200/70 focus:input-bordered focus:bg-base-100 rounded-md">
+                  </td>
+                  <td class="min-w-[180px]">
+                    <select name="row_category_{{ row.row_num }}" class="select select-xs w-full rounded-md category-select {% if row.status == 'ready' and not row.category %}select-bordered border-amber-400/80 bg-base-100{% else %}select-ghost hover:bg-base-200/70 focus:select-bordered focus:bg-base-100{% endif %}">
+                      <option value="">— {% trans "Uncategorized" %} —</option>
+                      {% for cat_name in all_category_names %}
+                        <option value="{{ cat_name }}" {% if row.category == cat_name %}selected{% endif %}>{{ cat_name|translate_category }}</option>
+                      {% endfor %}
+                      <option value="__custom__">+ {% trans "New category..." %}</option>
+                    </select>
+                  </td>
+                  <td class="text-center">
+                    <input type="checkbox" name="save_rule_{{ row.row_num }}" class="checkbox checkbox-xs checkbox-primary" title="{% trans 'Save pattern for future imports' %}">
+                  </td>
+                  <td class="text-center">
+                    <input type="checkbox" name="row_skip_{{ row.row_num }}" class="checkbox checkbox-xs" {% if row.reason == 'Skipped manually' %}checked{% endif %}>
+                  </td>
+                  <td class="text-right font-mono font-semibold whitespace-nowrap">{{ row.amount }}</td>
+                  <td class="text-xs text-base-content/60 whitespace-nowrap">{{ row.reason }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if preview_page_obj.paginator.num_pages > 1 %}
+          <div class="flex justify-center mt-4">
+            <div class="join">
+              {% if preview_page_obj.has_previous %}
+                <a class="join-item btn btn-sm" href="?preview_filter={{ preview_filter }}&preview_page=1">««</a>
+                <a class="join-item btn btn-sm" href="?preview_filter={{ preview_filter }}&preview_page={{ preview_page_obj.previous_page_number }}">«</a>
+              {% else %}
+                <button type="button" class="join-item btn btn-sm btn-disabled" disabled>««</button>
+                <button type="button" class="join-item btn btn-sm btn-disabled" disabled>«</button>
+              {% endif %}
+
+              <button type="button" class="join-item btn btn-sm btn-active">
+                {% blocktrans with num=preview_page_obj.number total=preview_page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}
+              </button>
+
+              {% if preview_page_obj.has_next %}
+                <a class="join-item btn btn-sm" href="?preview_filter={{ preview_filter }}&preview_page={{ preview_page_obj.next_page_number }}">»</a>
+                <a class="join-item btn btn-sm" href="?preview_filter={{ preview_filter }}&preview_page={{ preview_page_obj.paginator.num_pages }}">»»</a>
+              {% else %}
+                <button type="button" class="join-item btn btn-sm btn-disabled" disabled>»</button>
+                <button type="button" class="join-item btn btn-sm btn-disabled" disabled>»»</button>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  <script>
+    document.querySelectorAll('.category-select').forEach(function (selectEl) {
+      selectEl.addEventListener('change', function () {
+        if (this.value === '__custom__') {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.name = this.name;
+          input.maxLength = 50;
+          input.placeholder = "{% trans 'New category...' %}";
+          input.className = 'input input-bordered input-xs w-full bg-base-100 rounded-md';
+          this.replaceWith(input);
+          input.focus();
+        }
+      });
+    });
+  </script>
+{% endif %}
+{% endblock %}

@@ -1,13 +1,19 @@
 from django.views.generic import CreateView, UpdateView, DeleteView
 from django.urls import path, reverse_lazy
-from .models import Expense, Category
-from .views import ExpenseListView, CategoryListView
+from .models import Category, CategoryRule, Expense
+from .views import AnalyticsView, CategoryListView, CsvImportView, ExpenseListView
 
 
 urlpatterns = [
     path('expense/list/',
          ExpenseListView.as_view(),
          name='expense-list'),
+    path('analytics/',
+         AnalyticsView.as_view(),
+         name='analytics'),
+    path('import-csv/',
+         CsvImportView.as_view(),
+         name='csv-import'),
     path('expense/create/',
          CreateView.as_view(
              model=Expense,
@@ -58,4 +64,11 @@ urlpatterns = [
              template_name='categories/category_delete.html'
          ),
          name='category-delete'),
+    path('category-rule/<int:pk>/delete/',
+         DeleteView.as_view(
+             model=CategoryRule,
+             success_url=reverse_lazy('expenses:category-list'),
+             template_name='categories/category_delete.html'
+         ),
+         name='category-rule-delete'),
 ]

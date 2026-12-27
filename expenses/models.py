@@ -26,3 +26,15 @@ class Expense(models.Model):
 
     def __str__(self):
         return f'{self.date} {self.name} {self.amount:.2f}'
+
+
+class CategoryRule(models.Model):
+    class Meta:
+        ordering = ('keyword',)
+
+    keyword = models.CharField(max_length=100, unique=True)
+    category = models.ForeignKey(
+        Category, on_delete=models.CASCADE, related_name='rules')
+
+    def __str__(self):
+        return f'{self.keyword} -> {self.category.name}'

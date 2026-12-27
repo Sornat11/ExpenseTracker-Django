@@ -1,32 +1,26 @@
 {% extends "base.html" %}
-{% load bootstrap5 %}
+{% load i18n %}
 
 {% block content %}
-  <div class="container mt-5">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="mb-0">Create Category</h2>
-      </div>
-      <div class="card-body">
-        <form method="post" action="">
-          {% csrf_token %}
-          
-          <!-- Category Name -->
-          <div class="mb-3">
-            <label for="{{ form.name.id_for_label }}" class="form-label">Category Name</label>
-            <input type="text" class="form-control" id="{{ form.name.id_for_label }}" name="{{ form.name.name }}" value="{{ form.name.value|default_if_none:'' }}" required>
-            {% if form.name.errors %}
-              <div class="text-danger">{{ form.name.errors }}</div>
-            {% endif %}
-          </div>
-
-          <!-- Submit and Cancel Buttons -->
-          <div class="d-flex justify-content-between">
-            <button type="submit" class="btn btn-primary">Save</button>
-            <a href="{% url 'expenses:category-list' %}" class="btn btn-secondary">Cancel</a>
-          </div>
-        </form>
-      </div>
+<div class="max-w-lg mx-auto">
+  <div class="card bg-base-100 shadow-sm border border-base-300">
+    <div class="card-body">
+      <h2 class="card-title text-2xl mb-4">{% trans "Create Category" %}</h2>
+      <form method="post" action="" class="space-y-4">
+        {% csrf_token %}
+        <div class="form-control">
+          <label for="{{ form.name.id_for_label }}" class="label"><span class="label-text font-medium">{% trans "Category Name" %}</span></label>
+          <input type="text" class="input input-bordered w-full" id="{{ form.name.id_for_label }}" name="{{ form.name.name }}" value="{{ form.name.value|default_if_none:'' }}" required>
+          {% if form.name.errors %}
+            <div class="text-error text-xs mt-1">{{ form.name.errors }}</div>
+          {% endif %}
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <a href="{% url 'expenses:category-list' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+          <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+        </div>
+      </form>
     </div>
   </div>
+</div>
 {% endblock %}
