@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n category_tags %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <div class="ft-white-card p-6 sm:p-8">
+    <h2 class="text-xl font-bold text-[#e55b7a] mb-3">{% trans "Confirm Removal of Expense" %}</h2>
+    <div class="rounded-xl bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 text-sm mb-4">
+      {% trans "Are you sure you want to delete this expense?" %}
+    </div>
+
+    <div class="space-y-2 text-sm bg-slate-50 border border-slate-200 p-4 rounded-xl mb-5 text-slate-700">
+      <div><span class="font-semibold">{% trans "Expense Name:" %}</span> {{ object.name }}</div>
+      <div><span class="font-semibold">{% trans "Category:" %}</span> {% if object.category %}{{ object.category.name|translate_category }}{% else %}{% trans "No Category" %}{% endif %}</div>
+      <div><span class="font-semibold">{% trans "Amount:" %}</span> <span class="font-mono font-bold text-[#e55b7a]">{{ object.amount|floatformat:2 }}</span></div>
+      <div><span class="font-semibold">{% trans "Date:" %}</span> <span class="font-mono">{{ object.date|date:"Y-m-d" }}</span></div>
+    </div>
+
+    <form method="post" action="" class="flex justify-end gap-2">
+      {% csrf_token %}
+      <a href="{% url 'expenses:expense-list' %}" class="btn btn-ghost rounded-xl text-slate-500">{% trans "Cancel" %}</a>
+      <button type="submit" class="btn rounded-xl bg-[#e55b7a] hover:bg-[#d14868] text-white border-0">{% trans "Delete" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

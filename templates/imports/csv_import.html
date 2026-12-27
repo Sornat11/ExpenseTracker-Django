@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% load i18n category_tags %}
+
+{% block meta_title %}{% trans "Import CSV" %} - {% trans "Finance Tracker" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">{% trans "Import Bank CSV" %}</h1>
+    <p class="text-sm text-slate-400">{% trans "Upload monthly bank statements, map columns, and preview before importing" %}</p>
+  </div>
+  {% if has_file %}
+    <form method="post" action="">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="clear">
+      <button type="submit" class="btn btn-sm btn-ghost rounded-xl text-[#e55b7a] hover:bg-[#e55b7a]/10">{% trans "Clear & Upload Another File" %}</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if not has_file %}
+  <div class="max-w-2xl mx-auto">
+    <div class="ft-card p-6 sm:p-8">
+      <h2 class="text-xl font-bold text-white mb-2">{% trans "Step 1: Upload CSV Statement" %}</h2>
+      <p class="text-sm text-slate-400 mb-6">
+        {% trans "Supports UTF-8 and Windows-1250 encodings, comma or semicolon separators, and automatic column detection." %}
+      </p>
+
+      <form method="post" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="upload">
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">{% trans "CSV File" %}</label>
+          <input type="file" name="csv_file" accept=".csv,text/csv" class="file-input file-input-bordered w-full bg-[#1d1f2a] border-[#34384a] text-slate-200 rounded-xl" required>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">{% trans "Amount Sign Mode" %}</label>
+            <select name="sign_mode" class="select select-bordered w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl">
+              <option value="negative_only" selected>{% trans "Only negative amounts (bank statement)" %}</option>
+              <option value="all_abs">{% trans "All non-zero amounts as expenses" %}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">{% trans "Default Category (optional)" %}</label>
+            <select name="default_category_id" class="select select-bordered w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl">
+              <option value="">{% trans "Uncategorized" %}</option>
+              {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name|translate_category }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end">
+          <button type="submit" class="btn rounded-xl ft-btn-cyan px-6">{% trans "Upload & Preview" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <form method="post" action="" class="space-y-6">
+    {% csrf_token %}
+    <input type="hidden" name="preview_filter" value="{{ preview_filter }}">
+    <input type="hidden" name="preview_page" value="{{ preview_page_obj.number }}">
+
+    <!-- Step 2: Column Mapping -->
+    <div class="ft-card p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold text-white">{% trans "Step 2: Map Columns & Options" %}</h2>
+        <span class="inline-flex items-center rounded-full bg-[#1d1f2a] border border-[#34384a] px-3 py-1 text-xs font-medium text-slate-300">
+          {{ filename }} · {{ total_rows }} {% trans "rows" %}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">{% trans "Date Column" %}</label>
+          <select name="col_date" class="select select-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl">
+            {% for h in headers %}
+              <option value="{{ forloop.counter0 }}" {% if mapping.date|stringformat:"s" == forloop.counter0|stringformat:"s" %}selected{% endif %}>{{ h }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">{% trans "Name / Description" %}</label>
+          <select name="col_name" class="select select-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl">
+            {% for h in headers %}
+              <option value="{{ forloop.counter0 }}" {% if mapping.name|stringformat:"s" == forloop.counter0|stringformat:"s" %}selected{% endif %}>{{ h }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">{% trans "Amount Column" %}</label>
+          <select name="col_amount" class="select select-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl">
+            {% for h in headers %}
+              <option value="{{ forloop.counter0 }}" {% if mapping.amount|stringformat:"s" == forloop.counter0|stringformat:"s" %}selected{% endif %}>{{ h }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">{% trans "Category Column" %}</label>
+          <select name="col_category" class="select select-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl">
+            <option value="">-- {% trans "None" %} --</option>
+            {% for h in headers %}
+              <option value="{{ forloop.counter0 }}" {% if mapping.category|stringformat:"s" == forloop.counter0|stringformat:"s" %}selected{% endif %}>{{ h }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">{% trans "Default Category" %}</label>
+          <select name="default_category_id" class="select select-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl">
+            <option value="">{% trans "Uncategorized" %}</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if default_category_id|stringformat:"s" == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name|translate_category }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">{% trans "Sign Mode" %}</label>
+          <select name="sign_mode" class="select select-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl">
+            <option value="negative_only" {% if sign_mode == 'negative_only' %}selected{% endif %}>{% trans "Negative only" %}</option>
+            <option value="all_abs" {% if sign_mode == 'all_abs' %}selected{% endif %}>{% trans "All as expenses" %}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#34384a]">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="label cursor-pointer gap-2 py-0 pr-2">
+            <input type="checkbox" name="auto_categorize" class="checkbox checkbox-xs rounded border-slate-500 checked:bg-[#67c8e0] checked:border-[#67c8e0]" {% if auto_categorize %}checked{% endif %}>
+            <span class="text-xs font-medium text-slate-200">{% trans "Auto-categorize (Rules + ML)" %}</span>
+          </label>
+          <label class="label cursor-pointer gap-2 py-0 pr-2">
+            <input type="checkbox" name="skip_transfers" class="checkbox checkbox-xs rounded border-slate-500 checked:bg-[#67c8e0] checked:border-[#67c8e0]" {% if skip_transfers %}checked{% endif %}>
+            <span class="text-xs font-medium text-slate-200">{% trans "Skip internal / savings transfers" %}</span>
+          </label>
+          <span class="inline-flex items-center rounded-full bg-[#4eb88b]/20 text-[#8ce8be] px-2.5 py-1 font-medium">{% trans "Ready:" %} {{ counts.ready }}</span>
+          <span class="inline-flex items-center rounded-full bg-[#67c8e0]/20 text-[#67c8e0] px-2.5 py-1 font-medium">{% trans "Uncategorized:" %} {{ counts.uncategorized }}</span>
+          <span class="inline-flex items-center rounded-full bg-amber-500/20 text-amber-300 px-2.5 py-1 font-medium">{% trans "Duplicates:" %} {{ counts.duplicate }}</span>
+          <span class="inline-flex items-center rounded-full bg-white/10 text-slate-300 px-2.5 py-1 font-medium">{% trans "Skipped:" %} {{ counts.skipped }}</span>
+          {% if counts.flows > 0 %}
+            <span class="inline-flex items-center rounded-full bg-[#4eb88b]/20 text-[#8ce8be] px-2.5 py-1 font-medium">{% trans "Income / Transfers:" %} {{ counts.flows }}</span>
+          {% endif %}
+          {% if counts.invalid > 0 %}
+            <span class="inline-flex items-center rounded-full bg-[#e55b7a]/20 text-[#ff9bb0] px-2.5 py-1 font-medium">{% trans "Invalid:" %} {{ counts.invalid }}</span>
+          {% endif %}
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" name="action" value="preview" class="btn btn-sm rounded-xl bg-[#1d1f2a] border-[#34384a] text-slate-200 hover:bg-[#323648]">{% trans "Update Preview & Save Rules" %}</button>
+          <button type="submit" name="action" value="commit" class="btn btn-sm rounded-xl ft-btn-cyan" {% if counts.ready == 0 and counts.flows == 0 %}disabled{% endif %}>
+            {% blocktrans with count=counts.ready %}Import {{ count }} Expenses{% endblocktrans %}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crisp White Preview Table -->
+    <div class="ft-white-card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">
+            {% trans "Preview" %} ({{ preview_page_obj.start_index }}–{{ preview_page_obj.end_index }} / {{ filtered_total }})
+          </h3>
+          <span class="text-xs text-slate-500">{% trans "Edit name/category inline and check 'Save rule' to remember patterns for future imports." %}</span>
+        </div>
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-0.5 flex-wrap">
+          <a href="?preview_filter=all" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors {% if preview_filter == 'all' %}bg-[#272a38] text-white{% else %}text-slate-600 hover:text-slate-900{% endif %}">{% trans "All" %} ({{ total_rows }})</a>
+          <a href="?preview_filter=uncategorized" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors {% if preview_filter == 'uncategorized' %}bg-amber-500 text-white{% else %}text-slate-600 hover:text-slate-900{% endif %}">{% trans "Uncategorized" %} ({{ counts.uncategorized }})</a>
+          <a href="?preview_filter=ready" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors {% if preview_filter == 'ready' %}bg-[#272a38] text-white{% else %}text-slate-600 hover:text-slate-900{% endif %}">{% trans "Ready" %} ({{ counts.ready }})</a>
+          <a href="?preview_filter=duplicate" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors {% if preview_filter == 'duplicate' %}bg-[#272a38] text-white{% else %}text-slate-600 hover:text-slate-900{% endif %}">{% trans "Duplicates" %} ({{ counts.duplicate }})</a>
+          <a href="?preview_filter=skipped" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors {% if preview_filter == 'skipped' %}bg-[#272a38] text-white{% else %}text-slate-600 hover:text-slate-900{% endif %}">{% trans "Skipped" %} ({{ counts.skipped }})</a>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[36rem] rounded-xl border border-slate-200">
+        <table class="table table-xs text-slate-700">
+          <thead class="sticky top-0 bg-slate-50 text-slate-500 z-10 border-b border-slate-200">
+            <tr>
+              <th>{% trans "Row" %}</th>
+              <th>{% trans "Status" %}</th>
+              <th>{% trans "Date" %}</th>
+              <th>{% trans "Name" %}</th>
+              <th>{% trans "Category" %}</th>
+              <th class="text-center">{% trans "Save rule" %}</th>
+              <th class="text-center">{% trans "Skip" %}</th>
+              <th class="text-right">{% trans "Amount" %}</th>
+              <th>{% trans "Note" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in preview_rows %}
+              <tr class="{% if row.status == 'ready' and not row.category %}bg-amber-50/90 hover:bg-amber-100/60 border-l-4 border-l-amber-400{% else %}hover:bg-slate-50{% endif %} border-b border-slate-100">
+                <td class="text-slate-400 font-mono">{{ row.row_num }}</td>
+                <td>
+                  {% if row.status == 'ready' %}
+                    <span class="badge badge-sm bg-emerald-500/15 text-emerald-700 border-0 font-medium whitespace-nowrap">{% trans "Ready" %}</span>
+                  {% elif row.status == 'duplicate' %}
+                    <span class="badge badge-sm bg-amber-500/15 text-amber-700 border-0 font-medium whitespace-nowrap">{% trans "Duplicate" %}</span>
+                  {% elif row.status == 'skipped' %}
+                    <span class="badge badge-sm bg-slate-200 text-slate-600 border-0 font-medium whitespace-nowrap">{% trans "Skipped" %}</span>
+                  {% else %}
+                    <span class="badge badge-sm bg-rose-500/15 text-rose-700 border-0 font-medium whitespace-nowrap">{% trans "Invalid" %}</span>
+                  {% endif %}
+                </td>
+                <td class="font-mono text-xs text-slate-600 whitespace-nowrap">{{ row.date }}</td>
+                <td class="min-w-[210px]">
+                  <input type="text" name="row_name_{{ row.row_num }}" value="{{ row.name }}" maxlength="50" class="input input-ghost input-xs w-full text-slate-800 hover:bg-slate-100 focus:bg-white focus:border-slate-300 rounded-md">
+                </td>
+                <td class="min-w-[180px]">
+                  <select name="row_category_{{ row.row_num }}" class="select select-xs w-full text-slate-800 rounded-md category-select {% if row.status == 'ready' and not row.category %}bg-white border-amber-400{% else %}select-ghost hover:bg-slate-100 focus:bg-white{% endif %}">
+                    <option value="">— {% trans "Uncategorized" %} —</option>
+                    {% for cat_name in all_category_names %}
+                      <option value="{{ cat_name }}" {% if row.category == cat_name %}selected{% endif %}>{{ cat_name|translate_category }}</option>
+                    {% endfor %}
+                    <option value="__custom__">+ {% trans "New category..." %}</option>
+                  </select>
+                </td>
+                <td class="text-center">
+                  <input type="checkbox" name="save_rule_{{ row.row_num }}" class="checkbox checkbox-xs border-slate-400 checked:bg-[#67c8e0] checked:border-[#67c8e0]" title="{% trans 'Save pattern for future imports' %}">
+                </td>
+                <td class="text-center">
+                  <input type="checkbox" name="row_skip_{{ row.row_num }}" class="checkbox checkbox-xs border-slate-400" {% if row.reason == 'Skipped manually' %}checked{% endif %}>
+                </td>
+                <td class="text-right font-mono font-semibold text-[#e55b7a] whitespace-nowrap">{{ row.amount }}</td>
+                <td class="text-xs text-slate-500 whitespace-nowrap">{{ row.reason }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if preview_page_obj.paginator.num_pages > 1 %}
+        <div class="flex justify-center mt-4">
+          <div class="inline-flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+            {% if preview_page_obj.has_previous %}
+              <a class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-white" href="?preview_filter={{ preview_filter }}&preview_page=1">««</a>
+              <a class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-white" href="?preview_filter={{ preview_filter }}&preview_page={{ preview_page_obj.previous_page_number }}">«</a>
+            {% else %}
+              <span class="px-2.5 py-1 rounded-lg text-xs text-slate-300">««</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs text-slate-300">«</span>
+            {% endif %}
+
+            <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#272a38] text-white">
+              {% blocktrans with num=preview_page_obj.number total=preview_page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}
+            </span>
+
+            {% if preview_page_obj.has_next %}
+              <a class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-white" href="?preview_filter={{ preview_filter }}&preview_page={{ preview_page_obj.next_page_number }}">»</a>
+              <a class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-white" href="?preview_filter={{ preview_filter }}&preview_page={{ preview_page_obj.paginator.num_pages }}">»»</a>
+            {% else %}
+              <span class="px-2.5 py-1 rounded-lg text-xs text-slate-300">»</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs text-slate-300">»»</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </form>
+
+  <script>
+    document.querySelectorAll('.category-select').forEach(function (selectEl) {
+      selectEl.addEventListener('change', function () {
+        if (this.value === '__custom__') {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.name = this.name;
+          input.maxLength = 50;
+          input.placeholder = "{% trans 'New category...' %}";
+          input.className = 'input input-bordered input-xs w-full bg-white text-slate-800 rounded-md';
+          this.replaceWith(input);
+          input.focus();
+        }
+      });
+    });
+  </script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,198 @@
+{% load i18n %}
+{% get_current_language as CURRENT_LANGUAGE %}
+<!DOCTYPE html>
+<html lang="{{ CURRENT_LANGUAGE }}" data-theme="dark" data-ft-theme="fintech">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block meta_title %}{% trans "Finance Tracker" %}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+      (function () {
+        const theme = localStorage.getItem('ft_theme') || 'fintech';
+        document.documentElement.setAttribute('data-ft-theme', theme);
+        document.documentElement.setAttribute('data-theme', theme === 'light' ? 'winter' : 'dark');
+      })();
+    </script>
+    <style>
+      :root, [data-ft-theme="fintech"] {
+        --ft-bg: #1d1f2a;
+        --ft-card: #272a38;
+        --ft-border: #34384a;
+        --ft-accent: #67c8e0;
+        --ft-accent-hover: #54b8d1;
+        --ft-accent-text: #181a24;
+        --ft-text: #f1f5f9;
+        --ft-muted: #94a3b8;
+      }
+      [data-ft-theme="emerald"] {
+        --ft-bg: #0f1916;
+        --ft-card: #162420;
+        --ft-border: #233831;
+        --ft-accent: #34d399;
+        --ft-accent-hover: #10b981;
+        --ft-accent-text: #0b1411;
+        --ft-text: #ecfdf5;
+        --ft-muted: #86efac;
+      }
+      [data-ft-theme="violet"] {
+        --ft-bg: #171422;
+        --ft-card: #211d30;
+        --ft-border: #322c47;
+        --ft-accent: #a78bfa;
+        --ft-accent-hover: #8b5cf6;
+        --ft-accent-text: #141021;
+        --ft-text: #f5f3ff;
+        --ft-muted: #c4b5fd;
+      }
+      [data-ft-theme="light"] {
+        --ft-bg: #f1f5f9;
+        --ft-card: #ffffff;
+        --ft-border: #e2e8f0;
+        --ft-accent: #3b82f6;
+        --ft-accent-hover: #2563eb;
+        --ft-accent-text: #ffffff;
+        --ft-text: #0f172a;
+        --ft-muted: #64748b;
+      }
+      body {
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        background-color: var(--ft-bg);
+        color: var(--ft-text);
+      }
+      .ft-header {
+        background-color: var(--ft-card);
+        border-color: var(--ft-border);
+      }
+      .ft-card {
+        background-color: var(--ft-card);
+        border: 1px solid var(--ft-border);
+        border-radius: 1.25rem;
+      }
+      [data-ft-theme="light"] .ft-card .text-white {
+        color: #0f172a !important;
+      }
+      [data-ft-theme="light"] .ft-card .text-slate-200,
+      [data-ft-theme="light"] .ft-card .text-slate-300 {
+        color: #334155 !important;
+      }
+      [data-ft-theme="light"] .ft-card .text-slate-400 {
+        color: #64748b !important;
+      }
+      [data-ft-theme="light"] .ft-card input,
+      [data-ft-theme="light"] .ft-card select,
+      [data-ft-theme="light"] .ft-card .bg-\[\#1d1f2a\] {
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+      [data-ft-theme="light"] h1.text-white {
+        color: #0f172a !important;
+      }
+      .ft-white-card {
+        background-color: #ffffff;
+        color: #1e293b;
+        border-radius: 1.25rem;
+        box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.25);
+      }
+      .ft-btn-cyan {
+        background-color: var(--ft-accent);
+        color: var(--ft-accent-text);
+        border: none;
+        font-weight: 600;
+      }
+      .ft-btn-cyan:hover {
+        background-color: var(--ft-accent-hover);
+      }
+      .ft-accent-text {
+        color: var(--ft-accent);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 ft-header backdrop-blur border-b px-4 lg:px-8">
+      <div class="container mx-auto max-w-7xl h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="dropdown lg:hidden">
+            <div tabindex="0" role="button" class="btn btn-ghost btn-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" />
+              </svg>
+            </div>
+            <ul tabindex="0" class="menu menu-sm dropdown-content ft-card rounded-2xl z-[1] mt-3 w-52 p-2 shadow-xl">
+              <li><a href="{% url 'expenses:expense-list' %}">{% trans "Expenses" %}</a></li>
+              <li><a href="{% url 'expenses:analytics' %}">{% trans "Analytics" %}</a></li>
+              <li><a href="{% url 'accounts:dashboard' %}">{% trans "Accounts" %}</a></li>
+              <li><a href="{% url 'expenses:csv-import' %}">{% trans "Import CSV" %}</a></li>
+              <li><a href="{% url 'expenses:category-list' %}">{% trans "Categories" %}</a></li>
+              <li><a href="{% url 'expenses:settings' %}">{% trans "Settings" %}</a></li>
+            </ul>
+          </div>
+
+          <a href="{% url 'expenses:expense-list' %}" class="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+            <span>{% trans "Finance Tracker" %}</span>
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--ft-accent); box-shadow: 0 0 10px var(--ft-accent);"></span>
+          </a>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <a href="{% url 'expenses:expense-list' %}" class="px-3.5 py-1.5 rounded-xl transition-all {% if request.resolver_match.url_name == 'expense-list' %}bg-white/10 ft-accent-text font-semibold{% else %}opacity-75 hover:opacity-100 hover:bg-white/5{% endif %}">
+            {% trans "Expenses" %}
+          </a>
+          <a href="{% url 'expenses:analytics' %}" class="px-3.5 py-1.5 rounded-xl transition-all {% if request.resolver_match.url_name == 'analytics' %}bg-white/10 ft-accent-text font-semibold{% else %}opacity-75 hover:opacity-100 hover:bg-white/5{% endif %}">
+            {% trans "Analytics" %}
+          </a>
+          <a href="{% url 'accounts:dashboard' %}" class="px-3.5 py-1.5 rounded-xl transition-all {% if request.resolver_match.namespace == 'accounts' %}bg-white/10 ft-accent-text font-semibold{% else %}opacity-75 hover:opacity-100 hover:bg-white/5{% endif %}">
+            {% trans "Accounts" %}
+          </a>
+          <a href="{% url 'expenses:csv-import' %}" class="px-3.5 py-1.5 rounded-xl transition-all {% if request.resolver_match.url_name == 'csv-import' %}bg-white/10 ft-accent-text font-semibold{% else %}opacity-75 hover:opacity-100 hover:bg-white/5{% endif %}">
+            {% trans "Import CSV" %}
+          </a>
+          <a href="{% url 'expenses:category-list' %}" class="px-3.5 py-1.5 rounded-xl transition-all {% if request.resolver_match.url_name == 'category-list' %}bg-white/10 ft-accent-text font-semibold{% else %}opacity-75 hover:opacity-100 hover:bg-white/5{% endif %}">
+            {% trans "Categories" %}
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <form action="{% url 'set_language' %}" method="post" class="inline-flex rounded-xl p-0.5 border" style="background-color: var(--ft-bg); border-color: var(--ft-border);">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" name="language" value="pl" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all {% if CURRENT_LANGUAGE == 'pl' %}ft-btn-cyan{% else %}opacity-60 hover:opacity-100{% endif %}">PL</button>
+            <button type="submit" name="language" value="en" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all {% if CURRENT_LANGUAGE|slice:':2' == 'en' %}ft-btn-cyan{% else %}opacity-60 hover:opacity-100{% endif %}">EN</button>
+          </form>
+
+          <a href="{% url 'expenses:expense-create' %}" class="btn btn-sm rounded-xl ft-btn-cyan hidden sm:inline-flex">
+            + {% trans "Add Expense" %}
+          </a>
+
+          <a href="{% url 'expenses:settings' %}" class="btn btn-sm btn-ghost btn-square rounded-xl {% if request.resolver_match.url_name == 'settings' %}bg-white/10 ft-accent-text{% else %}opacity-80 hover:opacity-100{% endif %}" title="{% trans 'Admin & Settings' %}" aria-label="{% trans 'Admin & Settings' %}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container mx-auto px-4 lg:px-8 py-6 flex-1 max-w-7xl">
+      {% if messages %}
+        <div class="space-y-2 mb-6">
+          {% for message in messages %}
+            <div role="alert" class="rounded-xl px-4 py-3 text-sm font-medium border {% if message.tags == 'error' %}bg-[#e55b7a]/15 border-[#e55b7a]/40 text-[#ff9bb0]{% elif message.tags == 'warning' %}bg-amber-500/15 border-amber-400/40 text-amber-200{% elif message.tags == 'success' %}bg-[#4eb88b]/15 border-[#4eb88b]/40 text-[#8ce8be]{% else %}bg-[#67c8e0]/15 border-[#67c8e0]/40 text-[#a5e7f7]{% endif %}">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}
+      {% endblock %}
+    </main>
+  </body>
+</html>

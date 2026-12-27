@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+{% load i18n category_tags %}
+
+{% block meta_title %}{% trans "Analytics" %} - {% trans "Finance Tracker" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">{% trans "Analytics & Trends" %}</h1>
+    <p class="text-sm text-slate-400">{% trans "Monthly patterns, trend lines, and category breakdown" %}</p>
+  </div>
+  <div class="flex flex-wrap gap-1.5">
+    <a href="?preset=prev_month" class="btn btn-xs sm:btn-sm rounded-xl {% if active_preset == 'prev_month' %}ft-btn-cyan{% else %}bg-[#272a38] border-[#34384a] text-slate-300 hover:text-white{% endif %}">{% trans "Previous Month" %}</a>
+    <a href="?preset=3m" class="btn btn-xs sm:btn-sm rounded-xl {% if active_preset == '3m' %}ft-btn-cyan{% else %}bg-[#272a38] border-[#34384a] text-slate-300 hover:text-white{% endif %}">{% trans "Last 3M" %}</a>
+    <a href="?preset=6m" class="btn btn-xs sm:btn-sm rounded-xl {% if active_preset == '6m' %}ft-btn-cyan{% else %}bg-[#272a38] border-[#34384a] text-slate-300 hover:text-white{% endif %}">{% trans "Last 6M" %}</a>
+    <a href="?preset=year" class="btn btn-xs sm:btn-sm rounded-xl {% if active_preset == 'year' %}ft-btn-cyan{% else %}bg-[#272a38] border-[#34384a] text-slate-300 hover:text-white{% endif %}">{% trans "This Year" %}</a>
+    <a href="{% url 'expenses:analytics' %}" class="btn btn-xs sm:btn-sm btn-ghost rounded-xl text-slate-400 hover:text-white">{% trans "All Time" %}</a>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="ft-card p-4 mb-6">
+  {% if form.non_field_errors %}
+    <div role="alert" class="rounded-xl px-3 py-2 text-xs bg-[#e55b7a]/15 border border-[#e55b7a]/40 text-[#ff9bb0] mb-3">
+      {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+    </div>
+  {% endif %}
+  <form method="get" action="" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+    <div>
+      <label for="id_name" class="block text-xs font-medium text-slate-400 mb-1">{% trans "Name" %}</label>
+      <input type="text" name="name" id="id_name" class="input input-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl" placeholder="{% trans 'Filter by description...' %}" value="{{ form.name.value|default:'' }}">
+    </div>
+    <div>
+      <label for="id_date_from" class="block text-xs font-medium text-slate-400 mb-1">{% trans "Date from" %}</label>
+      <input type="date" name="date_from" id="id_date_from" class="input input-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl" value="{{ date_from_val|default:'' }}">
+    </div>
+    <div>
+      <label for="id_date_to" class="block text-xs font-medium text-slate-400 mb-1">{% trans "Date to" %}</label>
+      <input type="date" name="date_to" id="id_date_to" class="input input-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl" value="{{ date_to_val|default:'' }}">
+    </div>
+    <div>
+      <label for="id_category" class="block text-xs font-medium text-slate-400 mb-1">{% trans "Category" %}</label>
+      <select name="category" id="id_category" class="select select-sm w-full bg-[#1d1f2a] border-[#34384a] text-slate-100 rounded-xl" multiple size="1">
+        {% for choice in form.category.field.choices %}
+          <option value="{{ choice.0 }}" {% if choice.0|stringformat:"s" in selected_categories %}selected{% endif %}>{{ choice.1|translate_category }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex flex-wrap gap-2 items-center">
+      <label class="label cursor-pointer gap-1.5 py-0 pr-1">
+        <input type="checkbox" name="exclude_savings" value="1" class="checkbox checkbox-xs rounded border-slate-500 checked:bg-[#67c8e0] checked:border-[#67c8e0]" {% if exclude_savings %}checked{% endif %}>
+        <span class="text-xs text-slate-300">{% trans "Exclude Savings" %}</span>
+      </label>
+      <button type="submit" class="btn btn-sm flex-1 rounded-xl ft-btn-cyan">{% trans "Apply" %}</button>
+      <a href="{% url 'expenses:analytics' %}" class="btn btn-sm btn-ghost rounded-xl text-slate-400 hover:text-white">{% trans "Reset" %}</a>
+    </div>
+  </form>
+</div>
+
+<!-- KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="ft-card p-5">
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">{% trans "Total Spent" %}</div>
+    <div class="text-2xl font-bold text-[#67c8e0] mt-1 font-mono">{{ kpis.total|floatformat:2 }}</div>
+    <div class="text-xs text-slate-400 mt-1">{{ kpis.count }} {% trans "transactions" %}</div>
+  </div>
+  <div class="ft-card p-5">
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">{% trans "Avg / Transaction" %}</div>
+    <div class="text-2xl font-bold text-white mt-1 font-mono">{{ kpis.avg_transaction|floatformat:2 }}</div>
+    <div class="text-xs text-slate-400 mt-1">{% trans "Median:" %} {{ kpis.median_transaction|floatformat:2 }} · {% trans "Avg / day:" %} {{ kpis.avg_daily|floatformat:2 }}</div>
+  </div>
+  <div class="ft-card p-5">
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">{% trans "Top Category" %}</div>
+    <div class="text-xl font-bold text-white mt-1 truncate">{{ kpis.top_category_name|translate_category|default:"-" }}</div>
+    <div class="text-xs text-[#e55b7a] font-mono mt-1">{{ kpis.top_category_amount|floatformat:2 }} {% trans "spent" %}</div>
+  </div>
+  <div class="ft-card p-5">
+    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">{% trans "Month-over-Month" %}</div>
+    {% if kpis.mom_change_pct is not None %}
+      <div class="text-2xl font-bold mt-1 font-mono {% if kpis.mom_change_pct > 0 %}text-[#e55b7a]{% else %}text-[#4eb88b]{% endif %}">
+        {% if kpis.mom_change_pct > 0 %}+{% endif %}{{ kpis.mom_change_pct }}%
+      </div>
+      <div class="text-xs text-slate-400 mt-1">
+        {% if kpis.month_forecast %}
+          {% trans "EOM Forecast:" %} <span class="font-mono text-slate-200">{{ kpis.month_forecast|floatformat:2 }}</span>
+        {% else %}
+          {% trans "Latest vs previous month" %}
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="text-2xl font-bold text-slate-500 mt-1">N/A</div>
+      <div class="text-xs text-slate-400 mt-1">{% trans "Need 2+ months of data" %}</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <div class="ft-card p-5">
+    <h2 class="text-base font-semibold text-white mb-3">
+      {% if use_weekly_chart %}{% trans "Weekly Spending & Trend Line" %}{% else %}{% trans "Monthly Spending & Trend Line" %}{% endif %}
+    </h2>
+    <div class="h-72 relative">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+
+  <div class="ft-card p-5">
+    <h2 class="text-base font-semibold text-white mb-3">{% trans "Category Breakdown" %}</h2>
+    <div class="h-72 relative flex items-center justify-center">
+      <canvas id="categoryChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="ft-card p-5 lg:col-span-2">
+    <h2 class="text-base font-semibold text-white mb-3">
+      {% if use_weekly_trend %}{% trans "Weekly Spending, 4-Week Moving Avg & Trend" %}{% else %}{% trans "Daily Spending, 7-Day Moving Avg & Trend" %}{% endif %}
+    </h2>
+    <div class="h-72 relative">
+      <canvas id="dailyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Crisp White Top 5 Card (Mockup Style) -->
+  <div class="ft-white-card p-5">
+    <h2 class="text-base font-bold text-slate-800 mb-3">{% trans "Top 5 Largest Expenses" %}</h2>
+    <div class="divide-y divide-slate-100">
+      {% for item in kpis.top_expenses %}
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 shrink-0">
+              {{ item.name|slice:":1"|upper }}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-800 truncate" title="{{ item.name }}">{{ item.name }}</div>
+              <div class="text-xs text-slate-400 font-mono">{{ item.date|date:"Y-m-d" }}</div>
+            </div>
+          </div>
+          <div class="font-mono text-sm font-bold text-[#e55b7a] whitespace-nowrap">
+            - {{ item.amount|floatformat:2 }}
+          </div>
+        </div>
+      {% empty %}
+        <div class="py-8 text-center text-sm text-slate-400">{% trans "No data" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Extra Analytics Row: Weekday Pattern, Top Merchants, Anomalies -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+  <div class="ft-card p-5">
+    <h2 class="text-base font-semibold text-white mb-3">{% trans "Spending by Weekday" %}</h2>
+    <div class="h-60 relative">
+      <canvas id="weekdayChart"></canvas>
+    </div>
+  </div>
+
+  <div class="ft-white-card p-5">
+    <h2 class="text-base font-bold text-slate-800 mb-3">{% trans "Top 5 Merchants / Recipients" %}</h2>
+    <div class="divide-y divide-slate-100">
+      {% for m in top_merchants %}
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#67c8e0]/15 text-[#1b7a94] flex items-center justify-center text-xs font-bold shrink-0">
+              {{ m.name|slice:":1"|upper }}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-800 truncate" title="{{ m.name }}">{{ m.name }}</div>
+              <div class="text-xs text-slate-400">{{ m.tx_count }} {% trans "transactions" %}</div>
+            </div>
+          </div>
+          <div class="font-mono text-sm font-bold text-slate-800 whitespace-nowrap">
+            {{ m.total|floatformat:2 }}
+          </div>
+        </div>
+      {% empty %}
+        <div class="py-8 text-center text-sm text-slate-400">{% trans "No data" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="ft-card p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-base font-semibold text-white">{% trans "Spending Spikes (Anomalies)" %}</h2>
+      <span class="text-[11px] text-slate-400">&gt; μ + 2σ</span>
+    </div>
+    <div class="divide-y divide-[#34384a]">
+      {% for a in anomalies %}
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-slate-200 truncate" title="{{ a.name }}">{{ a.name }}</div>
+            <div class="text-xs text-slate-400 font-mono">{{ a.date|date:"Y-m-d" }}</div>
+          </div>
+          <div class="font-mono text-sm font-bold text-[#e55b7a] whitespace-nowrap">
+            - {{ a.amount|floatformat:2 }}
+          </div>
+        </div>
+      {% empty %}
+        <div class="py-8 text-center text-sm text-slate-400">{% trans "No unusual spikes detected." %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{{ period_chart|json_script:"monthly-chart-data" }}
+{{ daily_chart|json_script:"daily-chart-data" }}
+{{ category_chart|json_script:"category-chart-data" }}
+{{ weekday_chart|json_script:"weekday-chart-data" }}
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const monthlyData = JSON.parse(document.getElementById('monthly-chart-data').textContent);
+    const dailyData = JSON.parse(document.getElementById('daily-chart-data').textContent);
+    const categoryData = JSON.parse(document.getElementById('category-chart-data').textContent);
+    const weekdayData = JSON.parse(document.getElementById('weekday-chart-data').textContent);
+
+    const labels = {
+      monthlySpend: "{% if use_weekly_chart %}{% trans 'Weekly Spend' %}{% else %}{% trans 'Monthly Spend' %}{% endif %}",
+      trendLine: "{% trans 'Trend Line' %}",
+      dailySpend: "{% if use_weekly_trend %}{% trans 'Weekly Spend' %}{% else %}{% trans 'Daily Spend' %}{% endif %}",
+      movingAvg: "{% if use_weekly_trend %}{% trans '4-Week Moving Avg' %}{% else %}{% trans '7-Day Moving Avg' %}{% endif %}",
+      totalLabel: "{% trans 'Total' %}"
+    };
+
+    const totalFormatted = "{{ kpis.total|floatformat:2 }}";
+    const gridColor = 'rgba(148, 163, 184, 0.12)';
+    const tickColor = '#94a3b8';
+
+    const palette = [
+      '#67c8e0', '#e55b7a', '#4eb88b', '#818cf8', '#f59e0b',
+      '#a78bfa', '#38bdf8', '#fb7185', '#34d399', '#94a3b8'
+    ];
+
+    const centerTextPlugin = {
+      id: 'centerText',
+      beforeDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const cx = (chartArea.left + chartArea.right) / 2;
+        const cy = (chartArea.top + chartArea.bottom) / 2;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 11px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(labels.totalLabel, cx, cy - 12);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(totalFormatted, cx, cy + 10);
+        ctx.restore();
+      }
+    };
+
+    new Chart(document.getElementById('monthlyChart'), {
+      type: 'bar',
+      data: {
+        labels: monthlyData.labels,
+        datasets: [
+          {
+            label: labels.monthlySpend,
+            data: monthlyData.amounts,
+            backgroundColor: 'rgba(103, 200, 224, 0.8)',
+            borderRadius: 8,
+            order: 2
+          },
+          {
+            label: labels.trendLine,
+            data: monthlyData.trend,
+            type: 'line',
+            borderColor: '#e55b7a',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 3,
+            pointBackgroundColor: '#e55b7a',
+            fill: false,
+            tension: 0.15,
+            order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'doughnut',
+      plugins: [centerTextPlugin],
+      data: {
+        labels: categoryData.labels,
+        datasets: [{
+          data: categoryData.amounts,
+          backgroundColor: categoryData.labels.map((_, i) => palette[i % palette.length]),
+          borderColor: '#272a38',
+          borderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: { legend: { position: 'right', labels: { color: tickColor, boxWidth: 12, padding: 12 } } }
+      }
+    });
+
+    const dailyCanvas = document.getElementById('dailyChart');
+    const dailyCtx = dailyCanvas.getContext('2d');
+    const cyanGrad = dailyCtx.createLinearGradient(0, 0, 0, 260);
+    cyanGrad.addColorStop(0, 'rgba(103, 200, 224, 0.45)');
+    cyanGrad.addColorStop(1, 'rgba(103, 200, 224, 0.0)');
+
+    new Chart(dailyCanvas, {
+      type: 'line',
+      data: {
+        labels: dailyData.labels,
+        datasets: [
+          {
+            label: labels.dailySpend,
+            data: dailyData.amounts,
+            borderColor: '#67c8e0',
+            backgroundColor: cyanGrad,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointHitRadius: 12,
+            tension: 0.35,
+            fill: true
+          },
+          {
+            label: labels.movingAvg,
+            data: dailyData.moving_avg,
+            borderColor: '#4eb88b',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.35,
+            fill: false
+          },
+          {
+            label: labels.trendLine,
+            data: dailyData.trend,
+            borderColor: '#e55b7a',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor, maxTicksLimit: 10, maxRotation: 0 } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('weekdayChart'), {
+      type: 'bar',
+      data: {
+        labels: weekdayData.labels,
+        datasets: [{
+          label: labels.totalLabel,
+          data: weekdayData.amounts,
+          backgroundColor: weekdayData.amounts.map((_, i) =>
+            i === weekdayData.max_index ? 'rgba(229, 91, 122, 0.85)' : 'rgba(103, 200, 224, 0.75)'
+          ),
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

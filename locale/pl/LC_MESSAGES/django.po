@@ -1,0 +1,785 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pl\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Finance Tracker"
+msgstr "Tracker Finansów"
+
+msgid "Expenses"
+msgstr "Wydatki"
+
+msgid "Analytics"
+msgstr "Analityka"
+
+msgid "Import CSV"
+msgstr "Import CSV"
+
+msgid "Categories"
+msgstr "Kategorie"
+
+msgid "Add Expense"
+msgstr "Dodaj wydatek"
+
+msgid "Toggle theme"
+msgstr "Zmień motyw"
+
+msgid "Page %(num)s of %(total)s"
+msgstr "Strona %(num)s z %(total)s"
+
+msgid "Category"
+msgstr "Kategoria"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Ascending"
+msgstr "Rosnąco"
+
+msgid "Descending"
+msgstr "Malejąco"
+
+msgid "The start date (date_from) cannot be later than the end date (date_to)."
+msgstr "Data początkowa (date_from) nie może być późniejsza niż data końcowa (date_to)."
+
+msgid "Please select a CSV file to upload."
+msgstr "Wybierz plik CSV do wgrania."
+
+msgid "Could not find any data rows in the uploaded CSV."
+msgstr "Nie znaleziono żadnych wierszy z danymi w przesłanym pliku CSV."
+
+msgid "Upload session expired. Please upload the CSV file again."
+msgstr "Sesja importu wygasła. Wgraj plik CSV ponownie."
+
+msgid "No new expenses to import."
+msgstr "Brak nowych wydatków do zaimportowania."
+
+msgid "Imported %(imported)s expenses (skipped %(dups)s duplicates, %(skipped)s non-expenses)."
+msgstr "Zaimportowano %(imported)s wydatków (pominięto %(dups)s duplikatów, %(skipped)s innych operacji)."
+
+msgid "Filter, browse and manage your recorded expenses"
+msgstr "Filtruj, przeglądaj i zarządzaj zapisanymi wydatkami"
+
+msgid "Open Analytics"
+msgstr "Otwórz analitykę"
+
+msgid "Filters & Sorting"
+msgstr "Filtry i sortowanie"
+
+msgid "Name"
+msgstr "Nazwa"
+
+msgid "Search description..."
+msgstr "Szukaj opisu..."
+
+msgid "Date from"
+msgstr "Data od"
+
+msgid "Date to"
+msgstr "Data do"
+
+msgid "No categories"
+msgstr "Brak kategorii"
+
+msgid "Sort by"
+msgstr "Sortuj po"
+
+msgid "Order"
+msgstr "Kolejność"
+
+msgid "Asc"
+msgstr "Rosn."
+
+msgid "Desc"
+msgstr "Malej."
+
+msgid "Search"
+msgstr "Szukaj"
+
+msgid "Reset"
+msgstr "Resetuj"
+
+msgid "Total Amount Spent"
+msgstr "Łączna kwota wydatków"
+
+msgid "Across filtered transactions"
+msgstr "Dla przefiltrowanych transakcji"
+
+msgid "Transactions"
+msgstr "Transakcje"
+
+msgid "Matching current filters"
+msgstr "Pasujące do filtrów"
+
+msgid "Active in selection"
+msgstr "Aktywne w wyborze"
+
+msgid "Amount"
+msgstr "Kwota"
+
+msgid "Actions"
+msgstr "Akcje"
+
+msgid "Edit"
+msgstr "Edytuj"
+
+msgid "Delete"
+msgstr "Usuń"
+
+msgid "No expenses found for the current filters."
+msgstr "Brak wydatków spełniających wybrane kryteria."
+
+msgid "Summary per Category"
+msgstr "Podsumowanie wg kategorii"
+
+msgid "Total Amount"
+msgstr "Suma"
+
+msgid "No data available."
+msgstr "Brak danych."
+
+msgid "Summary per Year & Month"
+msgstr "Podsumowanie wg roku i miesiąca"
+
+msgid "Year"
+msgstr "Rok"
+
+msgid "Month"
+msgstr "Miesiąc"
+
+msgid "Analytics & Trends"
+msgstr "Analityka i trendy"
+
+msgid "Monthly patterns, trend lines, and category breakdown"
+msgstr "Trendy miesięczne, linie trendu i struktura kategorii"
+
+msgid "Previous Month"
+msgstr "Poprzedni miesiąc"
+
+msgid "Last 3M"
+msgstr "Ostatnie 3 mies."
+
+msgid "Last 6M"
+msgstr "Ostatnie 6 mies."
+
+msgid "This Year"
+msgstr "Ten rok"
+
+msgid "All Time"
+msgstr "Cały okres"
+
+msgid "Filter by description..."
+msgstr "Filtruj po opisie..."
+
+msgid "Apply"
+msgstr "Zastosuj"
+
+msgid "Total Spent"
+msgstr "Łącznie wydano"
+
+msgid "transactions"
+msgstr "transakcji"
+
+msgid "Avg / Transaction"
+msgstr "Śr. / transakcję"
+
+msgid "Avg / day:"
+msgstr "Śr. / dzień:"
+
+msgid "Top Category"
+msgstr "Top kategoria"
+
+msgid "spent"
+msgstr "wydano"
+
+msgid "Month-over-Month"
+msgstr "Miesiąc do miesiąca"
+
+msgid "Latest vs previous month"
+msgstr "Ostatni vs poprzedni miesiąc"
+
+msgid "Need 2+ months of data"
+msgstr "Wymaga min. 2 miesięcy danych"
+
+msgid "Monthly Spending & Trend Line"
+msgstr "Wydatki miesięczne i linia trendu"
+
+msgid "Category Breakdown"
+msgstr "Struktura kategorii"
+
+msgid "Daily Spending, 7-Day Moving Avg & Trend"
+msgstr "Wydatki dzienne, średnia 7-dniowa i trend"
+
+msgid "Top 5 Largest Expenses"
+msgstr "Top 5 największych wydatków"
+
+msgid "No data"
+msgstr "Brak danych"
+
+msgid "Monthly Spend"
+msgstr "Wydatki miesięczne"
+
+msgid "Trend Line"
+msgstr "Linia trendu"
+
+msgid "Daily Spend"
+msgstr "Wydatki dzienne"
+
+msgid "7-Day Moving Avg"
+msgstr "Średnia 7-dniowa"
+
+msgid "Import Bank CSV"
+msgstr "Importuj CSV z banku"
+
+msgid "Upload monthly bank statements, map columns, and preview before importing"
+msgstr "Wgraj miesięczne wyciągi bankowe, zmapuj kolumny i sprawdź podgląd przed zapisem"
+
+msgid "Clear & Upload Another File"
+msgstr "Wyczyść i wgraj inny plik"
+
+msgid "Step 1: Upload CSV Statement"
+msgstr "Krok 1: Wgraj wyciąg CSV"
+
+msgid "Supports UTF-8 and Windows-1250 encodings, comma or semicolon separators, and automatic column detection."
+msgstr "Obsługuje kodowanie UTF-8 i Windows-1250, separatory przecinek lub średnik oraz automatyczne rozpoznawanie kolumn."
+
+msgid "CSV File"
+msgstr "Plik CSV"
+
+msgid "Amount Sign Mode"
+msgstr "Tryb znaku kwoty"
+
+msgid "Only negative amounts (bank statement)"
+msgstr "Tylko kwoty ujemne (wyciąg bankowy)"
+
+msgid "All non-zero amounts as expenses"
+msgstr "Wszystkie niezerowe kwoty jako wydatki"
+
+msgid "Default Category (optional)"
+msgstr "Domyślna kategoria (opcjonalnie)"
+
+msgid "Uncategorized"
+msgstr "Bez kategorii"
+
+msgid "Upload & Preview"
+msgstr "Wgraj i podgląd"
+
+msgid "Step 2: Map Columns & Options"
+msgstr "Krok 2: Mapowanie kolumn i opcje"
+
+msgid "rows"
+msgstr "wierszy"
+
+msgid "Date Column"
+msgstr "Kolumna daty"
+
+msgid "Name / Description"
+msgstr "Nazwa / Opis"
+
+msgid "Amount Column"
+msgstr "Kolumna kwoty"
+
+msgid "Category Column"
+msgstr "Kolumna kategorii"
+
+msgid "None"
+msgstr "Brak"
+
+msgid "Default Category"
+msgstr "Domyślna kategoria"
+
+msgid "Sign Mode"
+msgstr "Tryb kwoty"
+
+msgid "Negative only"
+msgstr "Tylko ujemne"
+
+msgid "All as expenses"
+msgstr "Wszystkie jako wydatki"
+
+msgid "Ready:"
+msgstr "Gotowe:"
+
+msgid "Duplicates:"
+msgstr "Duplikaty:"
+
+msgid "Skipped:"
+msgstr "Pominięte:"
+
+msgid "Invalid:"
+msgstr "Błędne:"
+
+msgid "Update Preview"
+msgstr "Odśwież podgląd"
+
+msgid "Import %(count)s Expenses"
+msgstr "Importuj %(count)s wydatków"
+
+msgid "Preview"
+msgstr "Podgląd"
+
+msgid "first 100 of %(total)s rows"
+msgstr "pierwsze 100 z %(total)s wierszy"
+
+msgid "Row"
+msgstr "Wiersz"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Note"
+msgstr "Uwaga"
+
+msgid "Ready"
+msgstr "Gotowy"
+
+msgid "Duplicate"
+msgstr "Duplikat"
+
+msgid "Skipped"
+msgstr "Pominięty"
+
+msgid "Invalid"
+msgstr "Błędny"
+
+msgid "Create New Expense"
+msgstr "Dodaj nowy wydatek"
+
+msgid "Expense Name"
+msgstr "Nazwa wydatku"
+
+msgid "No category"
+msgstr "Brak kategorii"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Save"
+msgstr "Zapisz"
+
+msgid "Update Expense"
+msgstr "Edytuj wydatek"
+
+msgid "Confirm Removal of Expense"
+msgstr "Potwierdź usunięcie wydatku"
+
+msgid "Are you sure you want to delete this expense?"
+msgstr "Czy na pewno chcesz usunąć ten wydatek?"
+
+msgid "Expense Name:"
+msgstr "Nazwa wydatku:"
+
+msgid "Category:"
+msgstr "Kategoria:"
+
+msgid "No Category"
+msgstr "Brak kategorii"
+
+msgid "Amount:"
+msgstr "Kwota:"
+
+msgid "Date:"
+msgstr "Data:"
+
+msgid "Organize your expenses into categories"
+msgstr "Porządkuj swoje wydatki w kategoriach"
+
+msgid "Add Category"
+msgstr "Dodaj kategorię"
+
+msgid "Category Name"
+msgstr "Nazwa kategorii"
+
+msgid "Number of Expenses"
+msgstr "Liczba wydatków"
+
+msgid "No categories available."
+msgstr "Brak dostępnych kategorii."
+
+msgid "Create Category"
+msgstr "Utwórz kategorię"
+
+msgid "Edit Category"
+msgstr "Edytuj kategorię"
+
+msgid "Confirm Category Deletion"
+msgstr "Potwierdź usunięcie kategorii"
+
+msgid "Are you sure you want to delete this category?"
+msgstr "Czy na pewno chcesz usunąć tę kategorię?"
+
+msgid "Category Name:"
+msgstr "Nazwa kategorii:"
+
+msgid "Auto-categorize by keywords"
+msgstr "Auto-kategoryzacja po słowach kluczowych"
+
+msgid "Saved %(count)s category pattern(s)."
+msgstr "Zapisano %(count)s wzorców kategorii."
+
+msgid "Update Preview & Save Rules"
+msgstr "Odśwież podgląd i zapisz wzorce"
+
+msgid "Edit name/category inline and check 'Save rule' to remember patterns for future imports."
+msgstr "Edytuj nazwę/kategorię w tabeli i zaznacz 'Wzorzec', aby zapamiętać regułę na przyszłość."
+
+msgid "Save rule"
+msgstr "Wzorzec"
+
+msgid "Skip"
+msgstr "Pomiń"
+
+msgid "Type or pick..."
+msgstr "Wpisz lub wybierz..."
+
+msgid "Save pattern for future imports"
+msgstr "Zapisz wzorzec dla przyszłych importów"
+
+msgid "Saved Auto-Categorization Patterns"
+msgstr "Zapisane wzorce auto-kategoryzacji"
+
+msgid "Keywords saved during CSV imports are automatically applied to matching future expenses."
+msgstr "Słowa kluczowe zapisane podczas importu CSV są automatycznie stosowane do kolejnych pasujących wydatków."
+
+msgid "Keyword / Pattern"
+msgstr "Słowo kluczowe / Wzorzec"
+
+msgid "No saved patterns yet. Save one from the CSV import preview!"
+msgstr "Brak zapisanych wzorców. Zapisz pierwszy w podglądzie importu CSV!"
+
+msgid "Uncategorized:"
+msgstr "Bez kategorii:"
+
+msgid "Uncategorized expenses:"
+msgstr "Wydatki bez kategorii:"
+
+msgid "All"
+msgstr "Wszystkie"
+
+msgid "Duplicates"
+msgstr "Duplikaty"
+
+msgid "Food & Groceries"
+msgstr "Jedzenie i zakupy"
+
+msgid "Transport"
+msgstr "Transport"
+
+msgid "Bills & Utilities"
+msgstr "Rachunki i media"
+
+msgid "Entertainment"
+msgstr "Rozrywka"
+
+msgid "Shopping"
+msgstr "Zakupy"
+
+msgid "Health"
+msgstr "Zdrowie"
+
+msgid "Savings"
+msgstr "Oszczędności"
+
+msgid "Food"
+msgstr "Jedzenie"
+
+msgid "Groceries"
+msgstr "Zakupy spożywcze"
+
+msgid "Utilities"
+msgstr "Media"
+
+msgid "Clothes"
+msgstr "Ubrania"
+
+msgid "New category..."
+msgstr "Nowa kategoria..."
+
+msgid "Skip internal / savings transfers"
+msgstr "Pomiń przelewy własne / oszczędnościowe"
+
+msgid "Exclude Savings"
+msgstr "Wyklucz oszczędności"
+
+msgid "Weekly Spending & Trend Line"
+msgstr "Wydatki tygodniowe i linia trendu"
+
+msgid "Weekly Spend"
+msgstr "Wydatki tygodniowe"
+
+msgid "Total"
+msgstr "Łącznie"
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "Admin & Settings"
+msgstr "Panel i ustawienia"
+
+msgid "Customize application theme, manage data, and access administration tools"
+msgstr "Dostosuj motyw aplikacji, zarządzaj danymi i przejdź do narzędzi administratora"
+
+msgid "Application Theme"
+msgstr "Motyw aplikacji"
+
+msgid "Choose your preferred color palette. Saved automatically in your browser."
+msgstr "Wybierz preferowaną paletę kolorów. Zapisuje się automatycznie w przeglądarce."
+
+msgid "Active"
+msgstr "Aktywny"
+
+msgid "Database Overview"
+msgstr "Stan bazy danych"
+
+msgid "Saved Rules"
+msgstr "Zapisane reguły"
+
+msgid "Administration & Data Tools"
+msgstr "Administracja i narzędzia danych"
+
+msgid "Quick access to Django admin, CSV backup export, and category management."
+msgstr "Szybki dostęp do panelu Django Admin, eksportu CSV i zarządzania kategoriami."
+
+msgid "Django Admin Panel"
+msgstr "Panel Django Admin"
+
+msgid "Direct database management for models & users"
+msgstr "Bezpośrednie zarządzanie bazą modeli i użytkowników"
+
+msgid "Export All Expenses (CSV)"
+msgstr "Eksportuj wszystkie wydatki (CSV)"
+
+msgid "Download full backup of recorded expenses"
+msgstr "Pobierz pełną kopię zapasową zapisanych wydatków"
+
+msgid "Categories & Saved Patterns"
+msgstr "Kategorie i zapisane wzorce"
+
+msgid "Manage categories and auto-categorization rules"
+msgstr "Zarządzaj kategoriami i regułami auto-kategoryzacji"
+
+msgid "Upload monthly bank statements"
+msgstr "Wgraj miesięczne wyciągi bankowe"
+
+msgid "Full Table / Bulk Edit"
+msgstr "Pełna tabela / Edycja masowa"
+
+msgid "Open Full Table"
+msgstr "Otwórz pełną tabelę"
+
+msgid "Full Table & Bulk Edit"
+msgstr "Pełna tabela i edycja masowa"
+
+msgid "Edit dates, names, amounts, categories, or save new patterns across all recorded expenses"
+msgstr "Edytuj daty, nazwy, kwoty, kategorie lub zapisuj nowe wzorce dla wszystkich wydatków"
+
+msgid "Back to Overview"
+msgstr "Powrót do widoku głównego"
+
+msgid "Showing"
+msgstr "Widok"
+
+msgid "Only Uncategorized"
+msgstr "Tylko bez kategorii"
+
+msgid "Show All"
+msgstr "Pokaż wszystkie"
+
+msgid "Save All Changes"
+msgstr "Zapisz wszystkie zmiany"
+
+msgid "Saved %(updated)s change(s), deleted %(deleted)s row(s), saved %(rules)s rule(s)."
+msgstr "Zapisano %(updated)s zmian, usunięto %(deleted)s wierszy, zapisano %(rules)s reguł."
+
+msgid "Weekly Spending, 4-Week Moving Avg & Trend"
+msgstr "Wydatki tygodniowe, średnia 4-tygodniowa i trend"
+
+msgid "4-Week Moving Avg"
+msgstr "Średnia 4-tygodniowa"
+
+msgid "Auto-categorize Unassigned"
+msgstr "Auto-kategoryzuj nieprzypisane"
+
+msgid "Auto-categorized %(count)s uncategorized expense(s)."
+msgstr "Automatycznie skategoryzowano %(count)s nieprzypisanych wydatków."
+
+msgid "No automatic category matches found for remaining expenses."
+msgstr "Nie znaleziono automatycznych dopasowań dla pozostałych wydatków."
+
+msgid "Auto-Categorization Proposals"
+msgstr "Propozycje auto-kategoryzacji"
+
+msgid "Review proposed categories before saving. Uncheck any row you want to skip."
+msgstr "Sprawdź proponowane kategorie przed zapisem. Odznacz wiersze, które chcesz pominąć."
+
+msgid "Proposed Category"
+msgstr "Proponowana kategoria"
+
+msgid "Source"
+msgstr "Źródło"
+
+msgid "Saved rule"
+msgstr "Zapisana reguła"
+
+msgid "Keyword"
+msgstr "Słowo kluczowe"
+
+msgid "Apply Selected"
+msgstr "Zastosuj zaznaczone"
+
+msgid "Median:"
+msgstr "Mediana:"
+
+msgid "EOM Forecast:"
+msgstr "Prognoza końca mies.:"
+
+msgid "Spending by Weekday"
+msgstr "Wydatki wg dnia tygodnia"
+
+msgid "Top 5 Merchants / Recipients"
+msgstr "Top 5 sklepów / odbiorców"
+
+msgid "Spending Spikes (Anomalies)"
+msgstr "Nietypowe skoki (Anomalie)"
+
+msgid "No unusual spikes detected."
+msgstr "Nie wykryto nietypowych skoków."
+
+msgid "Mon"
+msgstr "Pon"
+
+msgid "Tue"
+msgstr "Wt"
+
+msgid "Wed"
+msgstr "Śr"
+
+msgid "Thu"
+msgstr "Czw"
+
+msgid "Fri"
+msgstr "Pt"
+
+msgid "Sat"
+msgstr "Sob"
+
+msgid "Sun"
+msgstr "Nd"
+
+msgid "Accounts"
+msgstr "Rachunki"
+
+msgid "Accounts & Savings"
+msgstr "Rachunki i oszczędności"
+
+msgid "Track income, savings account growth, and cashflow balance"
+msgstr "Śledź przychody, wzrost rachunku oszczędnościowego i bilans przepływów"
+
+msgid "Add Account"
+msgstr "Dodaj rachunek"
+
+msgid "Edit Account"
+msgstr "Edytuj rachunek"
+
+msgid "Add Income / Transfer"
+msgstr "Dodaj przychód / transfer"
+
+msgid "Total Income"
+msgstr "Łączne przychody"
+
+msgid "Recorded inflows"
+msgstr "Zapisane wpływy"
+
+msgid "Total Expenses"
+msgstr "Łączne wydatki"
+
+msgid "Recorded spending"
+msgstr "Zapisane wydatki"
+
+msgid "Savings Balance"
+msgstr "Saldo oszczędności"
+
+msgid "Savings & investment accounts"
+msgstr "Rachunki oszczędnościowe i inwestycyjne"
+
+msgid "Savings Rate"
+msgstr "Stopa oszczędności"
+
+msgid "Income retained after expenses"
+msgstr "Część przychodów pozostała po wydatkach"
+
+msgid "Import CSV or add income"
+msgstr "Zaimportuj CSV lub dodaj przychód"
+
+msgid "Filter"
+msgstr "Filtruj"
+
+msgid "No accounts yet. Import a bank CSV or click '+ Add Account' to start tracking balances."
+msgstr "Brak rachunków. Zaimportuj wyciąg CSV lub kliknij '+ Dodaj rachunek', aby śledzić salda."
+
+msgid "Savings Account Growth"
+msgstr "Wzrost rachunku oszczędnościowego"
+
+msgid "Income vs Expenses (Monthly)"
+msgstr "Przychody vs Wydatki (miesięcznie)"
+
+msgid "Account Transactions"
+msgstr "Operacje na rachunkach"
+
+msgid "entries"
+msgstr "wpisów"
+
+msgid "No account transactions recorded yet."
+msgstr "Brak zapisanych operacji na rachunkach."
+
+msgid "Cumulative Savings"
+msgstr "Skumulowane oszczędności"
+
+msgid "Income"
+msgstr "Przychody"
+
+msgid "Checking"
+msgstr "Bieżące"
+
+msgid "Investment"
+msgstr "Inwestycyjne"
+
+msgid "Savings Transfer In"
+msgstr "Wpłata na oszczędności"
+
+msgid "Transfer Out"
+msgstr "Wypłata / przelew wychodzący"
+
+msgid "Account Name"
+msgstr "Nazwa rachunku"
+
+msgid "Account Type"
+msgstr "Typ rachunku"
+
+msgid "Currency"
+msgstr "Waluta"
+
+msgid "Initial Balance"
+msgstr "Saldo początkowe"
+
+msgid "Account"
+msgstr "Rachunek"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Confirm Deletion"
+msgstr "Potwierdź usunięcie"
+
+msgid "Are you sure you want to delete this item?"
+msgstr "Czy na pewno chcesz usunąć ten element?"
+
+msgid "Imported %(imported)s expenses and %(flows)s account transactions (skipped %(dups)s duplicates)."
+msgstr "Zaimportowano %(imported)s wydatków oraz %(flows)s operacji na rachunkach (pominięto %(dups)s duplikatów)."
+
+msgid "Income / Transfers:"
+msgstr "Przychody / Transfery:"
+
+msgid "Auto-categorize (Rules + ML)"
+msgstr "Auto-kategoryzacja (Reguły + ML)"
