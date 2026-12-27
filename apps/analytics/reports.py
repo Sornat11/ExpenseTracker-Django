@@ -2,11 +2,9 @@ from collections import OrderedDict
 import datetime
 from decimal import Decimal
 
-from django.db.models import Count, F, Sum, Value
+from django.db.models import F, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
-
-from .models import Category
 
 
 def summary_per_category(queryset):
@@ -35,8 +33,36 @@ def total_spent(queryset):
     return total or 0
 
 
-def get_categories_with_expense_count():
-    return Category.objects.annotate(expenses_count=Count('expense'))
+def build_category_breakdown(category_summary, total):
+    """Build descending category breakdown rows with percentage share."""
+    total_float = float(total) if total else 0.0
+    return sorted(
+        [
+            {
+                'name': _('Uncategorized') if name == '-' else name,
+                'raw_name': name,
+                'amount': amount,
+                'pct': round((float(amount) / total_float) * 100, 1) if total_float > 0 else 0.0,
+            }
+            for name, amount in category_summary.items()
+        ],
+        key=lambda item: item['amount'],
+        reverse=True,
+    )
+
+
+def build_monthly_breakdown(year_month_summary):
+    """Build monthly breakdown rows with bar percentage relative to max month."""
+    ym_list = list(year_month_summary)
+    max_month = max((float(r['total_amount']) for r in ym_list), default=0.0)
+    return [
+        {
+            'label': f"{r['year']}-{r['month']:02d}",
+            'amount': r['total_amount'],
+            'pct': round((float(r['total_amount']) / max_month) * 100, 1) if max_month > 0 else 0.0,
+        }
+        for r in ym_list
+    ]
 
 
 def compute_linear_trend(values):

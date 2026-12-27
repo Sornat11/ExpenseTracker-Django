@@ -1,7 +1,10 @@
-from django.views.generic import CreateView, UpdateView, DeleteView
 from django.urls import path, reverse_lazy
+from django.views.generic import CreateView, DeleteView, UpdateView
+
+from apps.analytics.views import AnalyticsView
+from apps.imports.views import CsvImportView
 from .models import Category, CategoryRule, Expense
-from .views import AnalyticsView, CategoryListView, CsvImportView, ExpenseListView
+from .views import CategoryListView, ExpenseListView
 
 
 urlpatterns = [
