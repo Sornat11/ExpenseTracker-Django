@@ -1,6 +1,8 @@
-# Django Finance Tracker
+# ExpenseTracker-Django
 
 Personal finance tracker built with **Django 5.2 LTS**, **Tailwind CSS + DaisyUI**, and **Chart.js** for monthly bank statement imports, expense categorization, savings tracking, and spending analytics.
+
+> Full documentation is available in the [Project Wiki](https://github.com/Sornat11/ExpenseTracker-Django/wiki).
 
 ## Features
 

@@ -1,5 +1,5 @@
 [project]
-name = "django-finance-tracker"
+name = "expensetracker-django"
 version = "0.2.0"
 description = "Personal finance tracker with bank CSV import, auto-categorization, and analytics."
 requires-python = ">=3.12"
